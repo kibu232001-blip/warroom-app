@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3ecf8e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="War Room">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFC Bucknor — Retirement War Room</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0b;--surface:#141412;--surface2:#1a1a18;--surface3:#1e1e1c;
+  --border:#252523;--border2:#2e2e2c;--border3:#3a3a38;
+  --text:#e8e6e1;--text2:#9a9890;--text3:#6a6864;--text4:#4a4a48;
+  --green:#3ecf8e;--green-d:#0a3d24;--green-l:rgba(62,207,142,0.12);
+  --blue:#60a5fa;--blue-d:#0a1f3a;--blue-l:rgba(96,165,250,0.12);
+  --amber:#f59e0b;--amber-d:#3d2a06;--amber-l:rgba(245,158,11,0.12);
+  --red:#ef4444;--red-d:#3d1515;--red-l:rgba(239,68,68,0.12);
+  --purple:#a78bfa;--purple-l:rgba(167,139,250,0.12);
+  --coral:#f97316;--coral-l:rgba(249,115,22,0.12);
+  --teal:#14b8a6;--teal-l:rgba(20,184,166,0.12);
+  --pink:#ec4899;--pink-l:rgba(236,72,153,0.12);
+  --mono:'DM Mono','SF Mono','Menlo','Monaco','Courier New',monospace;
+  --sans:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:1.25rem 1.75rem;position:sticky;top:0;z-index:200;backdrop-filter:blur(8px)}
+.hdr-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.hdr-left .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.hdr-left h1{font-size:18px;font-weight:600;color:var(--text);margin-bottom:1px}
+.hdr-left .sub{font-size:11px;color:var(--text2)}
+.hdr-right{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.prog-wrap{text-align:right}
+.prog-label{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:3px}
+.prog-row{display:flex;align-items:center;gap:8px}
+.prog-bar{width:140px;height:3px;background:var(--border2);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:99px;transition:width 0.4s ease}
+.prog-pct{font-family:var(--mono);font-size:16px;font-weight:500;color:var(--green)}
+.prog-sub{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;text-align:right}
+.plan-badge{font-family:var(--mono);font-size:10px;font-weight:500;padding:4px 10px;border-radius:4px;letter-spacing:0.06em;cursor:pointer;border:1px solid;transition:all 0.15s}
+.plan-badge.pa{border-color:var(--green);color:var(--green);background:var(--green-l)}
+.plan-badge.pb{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.plan-badge.pc{border-color:var(--coral);color:var(--coral);background:var(--coral-l)}
+.plan-badge:hover{filter:brightness(1.15)}
+
+/* ── NAV ── */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;padding:0 1.75rem}
+.nav-btn{font-family:var(--mono);font-size:11px;letter-spacing:0.07em;padding:10px 14px;border:none;background:transparent;color:var(--text3);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.15s}
+.nav-btn:hover{color:var(--text2)}
+.nav-btn.on{color:var(--text);border-bottom-color:var(--green)}
+
+/* ── LAYOUT ── */
+.main{max-width:1100px;margin:0 auto;padding:1.5rem 1.75rem 5rem}
+.panel{display:none}
+.panel.on{display:block}
+
+/* ── PLAN CARDS (overview) ── */
+.plan-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem}
+@media(max-width:720px){.plan-strip{grid-template-columns:1fr}}
+.plan-card{border-radius:10px;padding:16px 18px;border:1px solid;cursor:default;position:relative;overflow:hidden}
+.plan-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.plan-card.pa{border-color:rgba(62,207,142,.25);background:linear-gradient(135deg,rgba(62,207,142,.06),transparent)}
+.plan-card.pa::before{background:var(--green)}
+.plan-card.pb{border-color:rgba(96,165,250,.25);background:linear-gradient(135deg,rgba(96,165,250,.06),transparent)}
+.plan-card.pb::before{background:var(--blue)}
+.plan-card.pc{border-color:rgba(249,115,22,.25);background:linear-gradient(135deg,rgba(249,115,22,.06),transparent)}
+.plan-card.pc::before{background:var(--coral)}
+.plan-rank{font-family:var(--mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:5px}
+.plan-card.pa .plan-rank{color:var(--green)}
+.plan-card.pb .plan-rank{color:var(--blue)}
+.plan-card.pc .plan-rank{color:var(--coral)}
+.plan-card .plan-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.plan-card .plan-desc{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.plan-status{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;display:inline-block;font-weight:500}
+.plan-card.pa .plan-status{background:rgba(62,207,142,.12);color:var(--green)}
+.plan-card.pb .plan-status{background:rgba(96,165,250,.12);color:var(--blue)}
+.plan-card.pc .plan-status{background:rgba(249,115,22,.12);color:var(--coral)}
+
+/* ── ALERTS ── */
+.alert{border-radius:8px;padding:11px 15px;margin-bottom:1rem;font-size:12px;line-height:1.7;border:1px solid}
+.alert strong{font-weight:600}
+.alert-red{background:var(--red-l);border-color:rgba(239,68,68,.35);color:#fca5a5}
+.alert-red strong{color:var(--red)}
+.alert-amber{background:var(--amber-l);border-color:rgba(245,158,11,.35);color:#fcd34d}
+.alert-amber strong{color:var(--amber)}
+.alert-green{background:var(--green-l);border-color:rgba(62,207,142,.35);color:#6ee7b7}
+.alert-green strong{color:var(--green)}
+.alert-blue{background:var(--blue-l);border-color:rgba(96,165,250,.35);color:#93c5fd}
+.alert-blue strong{color:var(--blue)}
+
+/* ── SECTIONS ── */
+.sec{border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.sec-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none;transition:background .15s}
+.sec-hdr:hover{background:var(--surface3)}
+.sec-ico{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.sec-ttl{font-size:13px;font-weight:500;flex:1;color:var(--text)}
+.sec-cnt{font-family:var(--mono);font-size:10px;color:var(--text3);padding:2px 7px;border:1px solid var(--border);border-radius:3px}
+.sec-chv{font-size:11px;color:var(--text3);transition:transform .2s}
+.sec-chv.open{transform:rotate(180deg)}
+.sec-body{display:none;border-top:1px solid var(--border)}
+.sec-body.open{display:block}
+.s-red .sec-hdr{background:rgba(239,68,68,.05)}
+.s-green .sec-hdr{background:rgba(62,207,142,.05)}
+.s-blue .sec-hdr{background:rgba(96,165,250,.05)}
+.s-amber .sec-hdr{background:rgba(245,158,11,.05)}
+.s-purple .sec-hdr{background:rgba(167,139,250,.05)}
+.s-coral .sec-hdr{background:rgba(249,115,22,.05)}
+.s-teal .sec-hdr{background:rgba(20,184,166,.05)}
+.s-pink .sec-hdr{background:rgba(236,72,153,.05)}
+
+/* ── TASKS ── */
+.task{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--surface2);transition:background .12s;cursor:pointer}
+.task:last-child{border-bottom:none}
+.task:hover{background:var(--surface3)}
+.task.done .tname{text-decoration:line-through;color:var(--text4)}
+.task.done .tdesc{color:var(--text4)}
+.chkbox{width:16px;height:16px;border:1.5px solid var(--border3);border-radius:3px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;background:transparent;transition:all .15s}
+.chkbox.on{background:var(--green);border-color:var(--green)}
+.chkbox.on::after{content:'✓';font-size:10px;color:#000;font-weight:800;line-height:1}
+.tbody{flex:1;min-width:0}
+.ttop{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap;margin-bottom:3px}
+.tname{font-size:12px;font-weight:500;color:var(--text);line-height:1.4}
+.tdesc{font-size:11px;color:var(--text2);line-height:1.65}
+.tdate{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px}
+.badge{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;white-space:nowrap;font-weight:500;letter-spacing:.04em;flex-shrink:0}
+.b-red{background:rgba(239,68,68,.15);color:var(--red)}
+.b-now{background:rgba(245,158,11,.15);color:var(--amber)}
+.b-green{background:rgba(62,207,142,.15);color:var(--green)}
+.b-blue{background:rgba(96,165,250,.15);color:var(--blue)}
+.b-purple{background:rgba(167,139,250,.15);color:var(--purple)}
+.b-coral{background:rgba(249,115,22,.15);color:var(--coral)}
+.b-pa{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.3)}
+.b-pb{background:rgba(96,165,250,.12);color:var(--blue);border:1px solid rgba(96,165,250,.3)}
+.b-pc{background:rgba(249,115,22,.12);color:var(--coral);border:1px solid rgba(249,115,22,.3)}
+.b-all{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.3)}
+
+/* ── DECISION BOXES ── */
+.decision{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.05);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.dec-gate{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--amber);margin-bottom:6px}
+.dec-q{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+.dec-body{font-size:12px;color:var(--text2);line-height:1.7}
+.dec-yes{color:var(--green);font-weight:600}
+.dec-no{color:var(--red);font-weight:600}
+
+/* ── PATH COLUMNS ── */
+.path-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem}
+@media(max-width:700px){.path-cols{grid-template-columns:1fr}}
+.path-box{border-radius:8px;padding:13px 15px;border:1px solid}
+.path-box.pa{border-color:rgba(62,207,142,.25);background:rgba(62,207,142,.04)}
+.path-box.pb{border-color:rgba(96,165,250,.25);background:rgba(96,165,250,.04)}
+.path-box.pc{border-color:rgba(249,115,22,.25);background:rgba(249,115,22,.04)}
+.path-hdr{font-family:var(--mono);font-size:10px;letter-spacing:.1em;font-weight:500;margin-bottom:7px}
+.path-box.pa .path-hdr{color:var(--green)}
+.path-box.pb .path-hdr{color:var(--blue)}
+.path-box.pc .path-hdr{color:var(--coral)}
+.path-li{font-size:11px;color:var(--text2);line-height:1.65;padding-left:12px;position:relative;margin-bottom:2px}
+.path-li::before{content:'·';position:absolute;left:0;color:var(--text3)}
+.path-li.hi::before{color:var(--green)}
+.path-li.warn::before{color:var(--red)}
+
+/* ── INCOME TABLE ── */
+.tbl-wrap{padding:14px 16px;background:var(--surface2)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--surface3);padding:8px 10px;text-align:left;font-weight:600;font-size:10px;font-family:var(--mono);letter-spacing:.07em;color:var(--text2);border-bottom:1px solid var(--border2)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;font-size:11px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface3)}
+.money{font-family:var(--mono);color:var(--green)}
+.note-row td{color:var(--text2);font-size:10px;font-style:italic}
+
+/* ── TIMELINE ── */
+.tl{position:relative;padding-left:28px;margin:1rem 0}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--border2);border-radius:1px}
+.tl-item{position:relative;margin-bottom:1.5rem}
+.tl-dot{position:absolute;left:-22px;top:5px;width:12px;height:12px;border-radius:50%;border:2px solid;background:var(--bg);z-index:1;box-shadow:0 0 0 3px var(--bg)}
+.tl-date{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:3px}
+.tl-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px}
+.tl-body{font-size:11px;color:var(--text2);line-height:1.7;margin-bottom:6px}
+.tl-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tl-gate{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:6px;padding:10px 13px;margin-top:8px;font-size:11px;color:var(--text2);line-height:1.6}
+.tl-gate .gate-lbl{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--amber);margin-bottom:4px;font-weight:500}
+
+/* ── 2-COL GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+.g-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:13px 15px}
+.g-ttl{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.g-li{font-size:11px;color:var(--text2);line-height:1.65;padding-left:12px;position:relative;margin-bottom:3px}
+.g-li::before{content:'·';position:absolute;left:0;color:var(--text3)}
+.g-li.hi{color:var(--text)}
+.g-li.hi::before{color:var(--green)}
+.g-li.warn::before{color:var(--red)}
+
+/* ── VIABILITY TABLE ── */
+.viab td:nth-child(2){font-family:var(--mono);font-size:11px}
+.ok{color:var(--green)}
+.warn{color:var(--amber)}
+.bad{color:var(--red)}
+
+/* ── SUMMARY BAR ── */
+.sum-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:1.25rem}
+.sum-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;flex:1;min-width:140px}
+.sum-n{font-family:var(--mono);font-size:20px;font-weight:500;margin-bottom:2px}
+.sum-l{font-size:11px;color:var(--text2)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── CALENDAR ── */
+.cal-dow{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--text3);text-align:center;padding:4px 0;text-transform:uppercase}
+.cal-day{background:var(--surface);border:1px solid var(--border);border-radius:4px;min-height:70px;padding:4px;cursor:pointer;transition:background .12s;position:relative;overflow:hidden}
+.cal-day:hover{background:var(--surface2)}
+.cal-empty{background:transparent;border-color:transparent;cursor:default}
+.cal-today{border-color:var(--green) !important;background:rgba(62,207,142,0.06) !important}
+.cal-dnum{font-family:var(--mono);font-size:11px;color:var(--text2);display:block;margin-bottom:2px}
+.cal-today .cal-dnum{color:var(--green);font-weight:700}
+.cal-dots{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:3px}
+.cal-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.cal-evt{font-size:9px;color:var(--text);padding:2px 4px;border-radius:2px;margin-bottom:2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cal-list-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:11px 14px;margin-bottom:8px}
+@media(max-width:600px){.cal-day{min-height:48px}.cal-evt{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-left">
+      <div class="eyebrow">Retirement War Room · May 2026</div>
+      <h1>SFC Kirk A. Bucknor</h1>
+      <div class="sub">21st TSC/DMC · Panzer Kaserne, Germany · Separation: 30 APR 2027 · 3-Pathway Strategy</div>
+    </div>
+    <div class="hdr-right">
+      <div style="display:flex;gap:6px">
+        <span class="plan-badge pa" onclick="goTab('t-plan-a')">PLAN A</span>
+        <span class="plan-badge pb" onclick="goTab('t-plan-b')">PLAN B</span>
+        <span class="plan-badge pc" onclick="goTab('t-plan-c')">PLAN C</span>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-label">OVERALL PROGRESS</div>
+        <div class="prog-row">
+          <div class="prog-bar"><div class="prog-fill" id="pfill"></div></div>
+          <div class="prog-pct" id="ppct">0%</div>
+        </div>
+        <div class="prog-sub" id="psub">0 of 0 tasks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<div class="nav">
+  <div class="nav-inner" id="nav-inner"></div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main" id="panels"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+var done = {};
+var totalTasks = 0;
+
+// ── DATA ──────────────────────────────────────────────────────────
+var TABS = [
+  {id:'t-overview',  label:'OVERVIEW'},
+  {id:'t-universal', label:'UNIVERSAL TASKS'},
+  {id:'t-plan-a',    label:'PLAN A — EUROPE'},
+  {id:'t-plan-b',    label:'PLAN B — STATESIDE'},
+  {id:'t-plan-c',    label:'PLAN C → B2B'},
+  {id:'t-va',        label:'VA & MEDICAL'},
+  {id:'t-finance',   label:'FINANCE'},
+  {id:'t-family',    label:'FAMILY'},
+  {id:'t-timeline',  label:'TIMELINE'},
+  {id:'t-sons',      label:"SONS' FUTURE"},
+  {id:'t-calendar',  label:'📅 CALENDAR'},
+  {id:'t-comms',     label:'📧 COMMS'},
+];
+
+var PANELS = {
+
+// ═══════════════════════════════════════════════════════
+'t-overview': function() { return `
+<div class="plan-strip">
+  <div class="plan-card pa">
+    <div class="plan-rank">PLAN A — PRIMARY</div>
+    <div class="plan-title">Defense Contracting in Europe</div>
+    <div class="plan-desc">ManTech CSP Dec 2026 → full hire. Stay Germany/Europe while U.S. economic climate stabilizes. Leverages clearance, SOFA status, and theater network. Highest immediate income ceiling.</div>
+    <div class="plan-status">ACTIVE — Execute now</div>
+  </div>
+  <div class="plan-card pb">
+    <div class="plan-rank">PLAN B — CONTINGENCY</div>
+    <div class="plan-title">Stateside GS / Contracting + Business</div>
+    <div class="plan-desc">Move stateside near boys' colleges. GS or contractor role as primary income, import/distribution as parallel income. Activated if Plan A doesn't confirm by Nov 2026, or boys need physical presence.</div>
+    <div class="plan-status">MONITOR — Decision gate: Nov 2026</div>
+  </div>
+  <div class="plan-card pc">
+    <div class="plan-rank">PLAN C → COULD BECOME B</div>
+    <div class="plan-title">Boots to Business / Entrepreneurship</div>
+    <div class="plan-desc">Caribbean & Filipino import/distribution as primary livelihood. Currently Plan C. Upgrades to Plan B if 3 of 4 viability criteria are met within 7 months. Business plan complete — capital and suppliers needed.</div>
+    <div class="plan-status">EVALUATE — 7-month viability window</div>
+  </div>
+</div>
+
+<div class="alert alert-amber"><strong>⚡ KEY TENSION:</strong> Plan A keeps you in Europe (financially optimal, career optimal, clears your clearance value). Your boys starting college creates a legitimate pull stateside. These aren't in conflict yet — ManTech salary funds their college from Germany. Resolve by Nov 2026 so logistics can begin. The data and your boys' input should make this decision, not default.</div>
+
+<div class="alert alert-red"><strong>🔴 TIME-CRITICAL RIGHT NOW:</strong> LSS BB Control Tollgate 31 AUG 2026 — RM identified, project on schedule ✅. Remaining: TA expires 31 AUG 2026 — use remaining balance now (4 classes left toward BA in Applied Supply Chain Management). myPay personal email/password login — set it before your CAC expires. Do not defer these.</div>
+
+<div class="alert alert-green"><strong>✅ ALREADY DONE:</strong> TAP complete. Medical records requested. Appointments scheduling. ManTech CSP outreach in progress. PMP underway via USO. LSS BB DIWG pilot live. ITP (Sections 1–4) filled and submitted. EZ Spend Plan submitted to Mr. Colin Duran (financial counselor).</div>
+
+${sec('s-amber','⚖️','Decision Gates — Know when to pull which trigger',`
+  <div style="padding:14px 16px">
+  ${decbox('DECISION GATE #1 — OCTOBER 2026','Has ManTech confirmed a CSP start for December?',
+    'Execute Plan A. Confirm SOFA contractor status with JAG. Begin TRICARE Overseas enrollment prep. Rowena confirms CPAC path. Begin Germany-based business supplier outreach.',
+    'Immediately activate Plan B. Begin aggressive USAJOBS applications using E.O. 13473 authority (expires when Kirk separates). Rowena files stateside GS applications. Identify target city based on boys\' college location.')}
+  ${decbox('DECISION GATE #2 — NOVEMBER 2026','Is the import/distribution business viable as Plan B (not just C)?',
+    'Plan C upgrades to Plan B alongside primary income. Form FL LLC now remotely. Confirm startup capital. Supplier contacts from ANUGA (Oct). Business running parallel to Plan A or B.',
+    'Plan C deferred to Year 2+ post-stabilization side income. Do not commit startup capital until primary income is confirmed and stable.')}
+  ${decbox('DECISION GATE #3 — FEBRUARY 2027','Where are you physically landing — Europe or stateside?',
+    'Plan A executing. Confirm Rowena SOFA continuation, TRICARE Overseas enrollment, ManTech full-time transition. Business runs remotely while in Germany.',
+    'Plan B executing. Finalize target city. Coordinate PCS/move. DEERS update triggers TRICARE enrollment window (90 days). Rowena begins stateside GS transition.')}
+  </div>
+`)}
+
+<div class="g2">
+  <div class="g-box">
+    <div class="g-ttl">✅ Current Strengths</div>
+    <div class="g-li hi">LSS Black Belt — rare, high-value civilian credential</div>
+    <div class="g-li hi">Active Secret clearance — essential for Plan A</div>
+    <div class="g-li hi">21st TSC theater-level experience — credible in EUCOM/NATO</div>
+    <div class="g-li hi">PMP in progress — completes the trifecta</div>
+    <div class="g-li hi">ManTech relationship warm — previous acceptance on record</div>
+    <div class="g-li hi">20+ years logistics across all STAMIS platforms</div>
+    <div class="g-li hi">EU work authorization (Rowena) — family can legally stay Germany</div>
+    <div class="g-li">Business plan drafted — Plan C ready to activate</div>
+  </div>
+  <div class="g-box">
+    <div class="g-ttl">⚠️ Open Risks</div>
+    <div class="g-li hi">RM identified — LSS BB project on schedule for 31 AUG ✅</div>
+    <div class="g-li">GI Bill retained for Kirk's BA completion (4 classes remaining — Applied Supply Chain Mgmt)</div>
+    <div class="g-li warn">myPay CAC-free login not yet set up</div>
+    <div class="g-li warn">SOFA contractor status post-retirement unconfirmed</div>
+    <div class="g-li warn">Rowena's CPAC appointment type unconfirmed</div>
+    <div class="g-li warn">No supplier contacts made for Plan C yet</div>
+    <div class="g-li warn">Boys' college plan / location not yet finalized</div>
+    <div class="g-li warn">VA BDD medical appointments not yet complete</div>
+  </div>
+</div>
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-universal': function() { return `
+<div class="alert alert-red"><strong>🔴 These tasks must be completed regardless of which plan executes. Do not defer them waiting for a plan decision.</strong></div>
+
+${tasks('u-crit','s-red','🔴','Critical — Do immediately (May–Aug 2026)',[
+  {id:'u0',n:'LSS BB Control Tollgate — 31 AUG 2026 ✅ On schedule',d:'RM identified and assigned — hard certification requirement resolved. Project on schedule for 31 AUG 2026. Remaining: finalize PowerSteering/DEPMS documentation. Confirm 30-day post-implementation data collection complete by end of June 2026. This date does not move.',tags:['b-green','b-all'],date:'31 AUG 2026 — ON TRACK'},
+  {id:'u1',n:'Set up myPay personal email & password login',d:'Your CAC stops working at separation. Add a personal email and password to myPay now — takes 5 minutes. Without it you lose access to your entire LES archive permanently. Also download all LES records and W-2s for the last 5+ years to personal storage.',tags:['b-red','b-now'],date:'DO NOW'},
+  {id:'u2',n:'Plan GI Bill use for final 4 BA classes — Applied Supply Chain Management',d:'You are retaining Post-9/11 GI Bill for your own education. Currently 155 of 167 credits complete — 4 classes remaining for your BA in Applied Supply Chain Management. You already qualify for a general BA but need this specific degree for your masters program. Post-separation, GI Bill covers tuition + BAH housing stipend + $1,000/year books. Map the 4 remaining classes to a school and confirm they are covered. Completing the BA then positions you directly for a Masters — identify your target program now so your class selection aligns with admissions requirements.',tags:['b-green','b-all'],date:'Plan before separation'},
+  {id:'u3',n:'Use remaining TA before 31 AUG 2026',d:'TA expires 31 AUG 2026. Any remaining balance is forfeited if unused. Apply toward PMP prep courses, supply chain certification, or other resume-aligned education immediately. Do not leave money on the table.',tags:['b-red','b-now'],date:'Expires 31 AUG 2026'},
+  {id:'u4',n:'Verify retirement paperwork in IPPS-A — confirm approved',d:'Do not assume approval just because submitted. Army Directive 2026-08 made the 12–24 month voluntary retirement window permanent but processing errors happen. Confirm in writing so there is time to correct if needed.',tags:['b-red'],date:'Confirm now'},
+  {id:'u5',n:'Update all beneficiary designations — SGLI, TSP, bank',d:'SGLI covers you through separation + 120 days then stops. TSP and bank designations may be outdated. Verify all now. After separation you have 240 days to convert SGLI to VGLI without medical underwriting — after that, standard health screening applies.',tags:['b-red'],date:'Do now'},
+  {id:'u6',n:'Survivor Benefit Plan (SBP) decision — largely irrevocable',d:'SBP gives Rowena 55% of base retired pay for life if you predecease her. Cost: 6.5% of elected base, pre-tax. DIC offset eliminated 2023 — she receives BOTH SBP and VA DIC. If married and you decline, Rowena must provide notarized written consent. Decide before retirement packet is finalized.',tags:['b-red'],date:'Before retirement'},
+  {id:'u7',n:'Download everything from .mil email and shared drives',d:'Your .mil email terminates at separation. Forward critical emails, download all attachments, export contacts. Save ERB, NCOERs, award citations, and DD-214 draft to personal storage. Do this before terminal leave — not the night before.',tags:['b-red','b-now'],date:'Before terminal leave'},
+])}
+
+${tasks('u-imp','s-amber','⚡','Important — Complete Sep–Dec 2026',[
+  {id:'u8',n:'Schedule SHPE — Separation Health & Physical Exam',d:'Must be 90–180 days before retirement/terminal leave. Terminal leave ~1 Apr 2027 means your window opens Oct 2026. This exam is the foundation of your VA BDD claim. Every condition documented here is the evidentiary basis. Do not rush it.',tags:['b-now'],date:'Oct–Nov 2026'},
+  {id:'u9',n:'TSP Roth in-plan conversion — act before Dec 2026',d:'New Jan 2026: convert Traditional TSP to Roth TSP without leaving the plan. Minimum $500. Taxes owed in conversion year. Convert while still on military pay — your income floor is predictable now. Post-separation, VA disability is tax-free and retired pay is lower, changing the bracket math. Talk to a financial advisor first.',tags:['b-now'],date:'Before Dec 2026'},
+  {id:'u10',n:'Verify Social Security earnings record at ssa.gov',d:'Create an account at ssa.gov/myaccount. Verify every year of military service is credited. Military service counts toward SS. Errors take months to correct. Your military retirement pay does not reduce SS — you receive both. Takes 15 minutes.',tags:['b-now'],date:'Takes 15 min'},
+  {id:'u11',n:'Verify German pension/social security record — DRV',d:'Lesser-known: U.S.–Germany social security totalization agreement. If German pension contributions were made during OCONUS service, you may be owed a partial German pension. Check with Deutsche Rentenversicherung (DRV) while still in Germany — records are significantly easier to access in-country than remotely.',tags:['b-green'],date:'Before leaving Germany'},
+  {id:'u12',n:'Complete SFL-TAP 5-day transition course',d:'Mandatory unless waived. Includes employment workshops, VA benefits briefing, financial planning, and TAP GPS modules. Schedule early — OCONUS seats fill. Covers critical information even if you feel prepared.',tags:['b-now'],date:'Before terminal leave'},
+  {id:'u13',n:'Review DD-214 draft line by line before signing',d:'Verify: exact dates of service, character of service (Honorable), ALL awards and decorations, MOS, training, and education. Errors require DD Form 149 correction — takes months. Your DD-214 is one of the most consequential documents you will ever sign.',tags:['b-red'],date:'Before 30 APR 2027'},
+  {id:'u14',n:'Enroll FEDVIP dental & vision — separate from TRICARE',d:'Active-duty dental coverage ends at retirement. FEDVIP (Federal Employees Dental & Vision) is the replacement. Must enroll during your retirement Qualifying Life Event window. This is a separate enrollment from TRICARE — easy to forget and easy to miss.',tags:['b-now'],date:'At retirement'},
+  {id:'u15',n:'Get retiree USID card at RAPIDS — replace CAC',d:'Your CAC becomes invalid at separation. Get the Uniformed Services Retiree ID card — commissary, exchange, and MWR access for life. Also enables a retiree CAC for myPay and TRICARE Online access.',tags:['b-now'],date:'At separation'},
+])}
+
+${tasks('u-cert','s-blue','🎖️','Career & Certification — All plans benefit',[
+  {id:'u16',n:'Complete PMP — target Feb–Mar 2027',d:'PMP strengthens every pathway. Plan A: qualifies for senior ManTech PM/logistics roles. Plan B: GS-12/13 positions strongly prefer it. Plan C: strengthens business credibility. Target completion Feb–Mar 2027 via USO support. Verify 35-hour PM education requirement is met.',tags:['b-all'],date:'Target Feb–Mar 2027'},
+  {id:'u17',n:'Update LinkedIn and both resume versions',d:'Maintain two versions: 2-page defense contractor format (ManTech, Booz Allen, Leidos) and USAJOBS federal format. Both should feature LSS BB, PMP status, 21st TSC theater experience, GCSS-Army, LOGFAS, TC-AIMS, and MAVEN prominently.',tags:['b-all'],date:'Keep current'},
+  {id:'u18',n:'SAM.gov registration and UEI number',d:'Mandatory for any federal contracting, grants, or commissary vendor work. Free — beware paid "registration services" scams. Renew annually. Required before first government or commissary sale. Takes a few days to process.',tags:['b-pb','b-pc'],date:'Fall 2026'},
+  {id:'u19',n:'VOSB self-certification through SBA.gov',d:'Veteran-Owned Small Business certification at SBA.gov — not VA. Required to compete for VOSB set-aside contracts and commissary vendor preference. Fast to file, takes weeks to confirm. File simultaneously with SAM.gov.',tags:['b-pb','b-pc'],date:'Fall 2026'},
+  {id:'u20',n:'Boots to Business completion at KMC — unlock Revenue Readiness',d:'Contact KMC transition center — IVMF delivers B2B at select OCONUS installations. Must complete before separation. Completion unlocks B2B Revenue Readiness: free 6-week online course at Mississippi State University that takes a concept to an operating model.',tags:['b-pc'],date:'Schedule now'},
+])}
+
+${tasks('u-capstone','s-teal','🎓','SFL-TAP Capstone — 4 items needed to schedule your appointment',[
+  {id:'cap0',n:'ITP Sections 1–4 — add personal references then send to counselor',d:'ITP is filled and ready. Before sending: (1) Professional Reference #3 — your company commander, CSM, or a senior supervisor. (2) All 3 Personal References — people who know your character (family friends, mentors, community contacts). Add names, titles, organizations, phone/email. Save and email the completed PDF to your transition counselor. DONE: all other sections filled, EZ Spend Plan submitted to Mr. Colin Duran.',tags:['b-red','b-now'],date:'Complete and send NOW'},
+  {id:'cap1',n:'eBenefits registration — complete DS Logon and send screenshot',d:'From the guide your counselor sent: (1) milConnect → Update personal contact info → enter personal email as primary AND alternate; enter any U.S. phone number (even temporary). (2) ebenefits.va.gov → Register → "I am one of the following" → Continue → "Register using my email in DEERS." (3) Check personal email for DS Logon activation code from do-not-reply-dslogon@mail.mil. (4) Enter code + First Name + Last Name + DOB + DOD ID → Continue → set password + security questions + security image. (5) Log in with new credentials → take screenshot → email to transition counselor as proof of registration.',tags:['b-red','b-now'],date:'Complete this week'},
+  {id:'cap2',n:'Spend Plan — submitted to Mr. Colin Duran ✅',d:'EZ 2025 Financial Spending Plan completed and emailed to colin.c.duran.ctr@army.mil. He will review and schedule a one-on-one counseling session if needed. No further action required unless he reaches out.',tags:['b-green'],date:'COMPLETE'},
+  {id:'cap3',n:'Resume draft — send to transition counselor with ITP',d:'Send your draft resume (from Employment Workshop) along with the ITP. Send both versions if available: 2-page defense contractor format and USAJOBS federal format. Does not need to be final — counselor just needs to verify you have a working draft to clear this Career Readiness Standard.',tags:['b-now'],date:'Send with ITP'},
+  {id:'cap4',n:'Capstone appointment — schedule once all 4 items verified by counselor',d:'Once ITP, eBenefits screenshot, spend plan, and resume are submitted and confirmed, reply to your counselor to request the in-person Capstone appointment. Capstone completes your Career Readiness Standards, includes a Post Assessment signed by your Commander, and formally closes out TAP. Required before terminal leave. Bring your DD Form 2648 eForm — it will be signed at Capstone.',tags:['b-now'],date:'After all 4 items submitted'},
+])}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-plan-a': function() { return `
+<div class="alert alert-green"><strong>✅ PLAN A — CURRENT PRIMARY STRATEGY.</strong> Defense contracting in Germany post-retirement. ManTech CSP Dec 2026 as the bridge to full hire. Leverages your clearance, existing SOFA, and theater network. Best income outcome near-term if executed.</div>
+<div class="alert alert-amber"><strong>⚠️ SOFA DISTINCTION — CRITICAL:</strong> Kirk's contractor SOFA stabilizes Kirk's position only. Rowena residing in Germany as a dependent is separate from Rowena retaining GS employment authorization. Contractor dependent SOFA ≠ the same GS employment rights as active duty family member SOFA. Rowena's Germany GS job is NOT automatically preserved under Kirk's contractor SOFA — it requires its own resolution. See Plan A risks and Task A2.</div>
+
+<div class="path-cols">
+  <div class="path-box pa"><div class="path-hdr">ADVANTAGES</div>
+    <div class="path-li hi">Highest income ceiling ($85K–$130K+ contractor rates)</div>
+    <div class="path-li hi">No PCS cost or family disruption at separation</div>
+    <div class="path-li hi">Secret clearance carries full value in EUCOM space</div>
+    <div class="path-li hi">Rowena can RESIDE in Germany as dependent under contractor SOFA</div>
+    <div class="path-li hi">Base access and commissary maintained post-retirement</div>
+    <div class="path-li hi">Europe position = direct supplier access for Plan C/B2B</div>
+    <div class="path-li hi">LSS BB + PMP = senior contractor profile in Germany</div>
+    <div class="path-li warn">Rowena's GS EMPLOYMENT in Germany — conditional, not guaranteed (see risks)</div>
+  </div>
+  <div class="path-box pb"><div class="path-hdr">RISKS TO MANAGE</div>
+    <div class="path-li warn">Boys start college — physically distant</div>
+    <div class="path-li warn">ManTech CSP may not confirm by Oct deadline</div>
+    <div class="path-li warn">Contractor SOFA covers Kirk only — Rowena's GS employment authorization is a SEPARATE question requiring CPAC confirmation</div>
+    <div class="path-li warn">Rowena's family member appointment may terminate when Kirk's active duty SOFA ends — contractor dependent SOFA ≠ same GS employment rights</div>
+    <div class="path-li warn">If Rowena cannot retain Germany GS employment, she returns stateside (see Hybrid Plan below)</div>
+    <div class="path-li warn">Single-employer dependency (ManTech) — maintain parallel search</div>
+  </div>
+  <div class="path-box pc"><div class="path-hdr">TRIGGERS TO PIVOT AWAY</div>
+    <div class="path-li">ManTech does NOT confirm CSP by Oct 2026</div>
+    <div class="path-li">Kirk's contractor SOFA cannot be established post-retirement</div>
+    <div class="path-li">Rowena cannot retain Germany GS employment → she returns stateside (triggers Hybrid or full Plan B)</div>
+    <div class="path-li">Boys' college situation requires physical stateside presence</div>
+    <div class="path-li">Plan C business proves compelling enough to go stateside</div>
+  </div>
+</div>
+
+${tasks('pa-tasks','s-green','📋','Plan A — Action items',[
+  {id:'a0',n:'Reconnect with ManTech recruiters — warm handoff, not cold call',d:'Previous application was accepted — reference that history explicitly in your reconnection message. ManTech advised reapplying in fall. Contact existing recruiter contact, not general HR. Reference the previous acceptance and Dec 2026 CSP target. Frame as mutual relationship-building toward a long-term hire.',tags:['b-pa','b-now'],date:'Sep–Oct 2026'},
+  {id:'a1',n:'Submit formal ManTech CSP application — updated resume',d:'Submit with the contractor-format resume emphasizing theater logistics, GCSS-Army, LOGFAS, LSS BB, and PMP progress. CSP cover paragraph references Dec 2026 start and the mutual hiring intent for post-retirement full-time employment. Do not undersell the transition — ManTech knows this is the pipeline model.',tags:['b-pa'],date:'Oct–Nov 2026'},
+  {id:'a2',n:'SOFA clarification — TWO separate questions for JAG and CPAC',d:'These are two distinct legal questions that must be answered separately.\n\n(1) JAG question — Kirk\'s contractor SOFA: Can you legally remain in Germany and work as a ManTech contractor under NATO SOFA Article 72 after retirement? This is the question about YOUR status. Answer expected: YES, contractors accompanying the force receive SOFA coverage.\n\n(2) CPAC question — Rowena\'s GS employment authorization: Does Rowena\'s Germany GS employment eligibility survive the transition from active duty family member SOFA to contractor dependent SOFA? These are legally different categories. Contractor dependent SOFA covers RESIDENCE but may NOT carry the same GS employment rights as active duty family member SOFA. Ask CPAC specifically: "If my sponsor retires and becomes a contractor, does my federal employment eligibility in Germany continue, or does it terminate?" Get the answer in writing.\n\nThese two questions determine whether Plan A is (a) Kirk + Rowena both in Germany, or (b) Kirk in Germany / Rowena stateside (the Hybrid plan).',tags:['b-pa','b-red'],date:'Do both — JAG + CPAC — urgently'},
+  {id:'a3',n:'Parallel outreach — Booz Allen, SAIC, Leidos, KBR, PAE Germany',d:'Do not put all eggs in ManTech basket. Identify other EUCOM/NATO contractor opportunities: Booz Allen Hamilton Germany, DXC Technology (LOGFAS operators), SAIC, Leidos, Amentum, KBR. Your 21st TSC profile and theater logistics background translate across all of them. Multiple irons in fire by Sep 2026.',tags:['b-pa'],date:'Sep–Oct 2026'},
+  {id:'a4',n:'Confirm TRICARE Select Overseas — International SOS enrollment',d:'If remaining in Germany: contact International SOS (TRICARE Overseas contractor) for TRICARE Select Overseas enrollment within 90 days of retirement. Active-duty TRICARE Prime ends 30 APR 2027. Gap in coverage = out-of-pocket at German medical rates. Do not miss this window.',tags:['b-pa'],date:'At retirement (30 APR 2027)'},
+  {id:'a5',n:'Develop remote college support financial model',d:'Build a monthly budget: retirement pay + contractor salary + Rowena\'s GS + VA disability. Map monthly transfer amounts to support both boys\'s education from Germany. Include 4–6 stateside visits per year ($400–$900 round trip, advance purchase). Plan A is only viable for the family if you can demonstrate the numbers work.',tags:['b-pa'],date:'Sep 2026'},
+  {id:'a6',n:'Use ANUGA Cologne Oct 2026 for Plan C supplier contacts',d:'You are already in Germany — massive advantage. ANUGA in Cologne is the world\'s largest food trade show. Caribbean and Filipino exporters attend. Attend and make supplier contacts while executing Plan A. This single trip could validate Plan C faster than months of stateside research and costs you almost nothing in travel.',tags:['b-pa','b-pc'],date:'Oct 2026'},
+  {id:'a7',n:'Set a clear 24-month Europe window with a named stateside trigger date',d:'Plan A doesn\'t have to be permanent. Decide now: if by DEC 2028 neither boy needs physical presence AND U.S. economic climate hasn\'t improved, reassess. If a boy needs you stateside or a better stateside opportunity emerges, Plan B activates at that point. A named exit criterion prevents indefinite drift.',tags:['b-pa'],date:'Decide Sep 2026'},
+])}
+
+<div class="sec s-teal">
+  <div class="sec-hdr" onclick="toggleSec('hybrid-plan')">
+    <span class="sec-ico">🔀</span>
+    <span class="sec-ttl">PLAN A HYBRID — Kirk stays Germany, Rowena returns stateside</span>
+    <span class="sec-cnt">Valid 4th scenario</span>
+    <span class="sec-chv open" id="chv-hybrid-plan">▼</span>
+  </div>
+  <div class="sec-body open" id="hybrid-plan" style="padding:14px 16px">
+    <div class="alert alert-blue" style="margin-bottom:1rem"><strong>This scenario activates if:</strong> ManTech confirms Kirk's CSP ✅ BUT CPAC confirms Rowena's Germany GS employment cannot continue under contractor SOFA. Kirk stays in Germany as contractor. Rowena returns stateside and pursues GS or contractor role. This is not a failure of Plan A — it is a legitimate family split that produces strong combined income.</div>
+    <div class="path-cols">
+      <div class="path-box pa"><div class="path-hdr">WHAT KIRK GETS</div>
+        <div class="path-li hi">ManTech contractor salary $85K–$130K in Germany</div>
+        <div class="path-li hi">Contractor SOFA — legally in Germany, base access</div>
+        <div class="path-li hi">European supplier network for Plan C business</div>
+        <div class="path-li hi">EUCOM/NATO career track fully intact</div>
+        <div class="path-li">Rowena not physically present — solo in Germany</div>
+      </div>
+      <div class="path-box pb"><div class="path-hdr">WHAT ROWENA GETS</div>
+        <div class="path-li hi">E.O. 13473 noncompetitive GS appointment — apply NOW while Kirk is active</div>
+        <div class="path-li hi">GS-7/9 in target city — $50,000–$70,000+</div>
+        <div class="path-li hi">FERS and TSP continue accruing independently</div>
+        <div class="path-li hi">Physical proximity to boys during college</div>
+        <div class="path-li hi">Can pursue BS degree (WGU or local) using own income</div>
+        <div class="path-li">Loses Germany GS FERS years if appointment doesn't transfer</div>
+      </div>
+      <div class="path-box pc"><div class="path-hdr">COMBINED HOUSEHOLD</div>
+        <div class="path-li hi">Kirk: $3,959 retirement + $2,400 VA + $8,333 contractor = $14,692/mo</div>
+        <div class="path-li hi">Rowena: $4,500–$5,800 stateside GS = $4,500–$5,800/mo</div>
+        <div class="path-li hi">Combined gross: ~$19,000–$20,500/mo — HIGHER than both-in-Germany</div>
+        <div class="path-li hi">Boys near mom stateside — college proximity covered</div>
+        <div class="path-li hi">Kirk visits stateside 4–6x/year (~$600–$900 round trip)</div>
+        <div class="path-li">Temporary family split — plan a reunion point (12–24 months)</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text2);line-height:1.7;padding:10px;background:var(--surface3);border-radius:6px">
+      <strong style="color:var(--teal)">Why this Hybrid actually works well:</strong> The combined income is HIGHER than both staying in Germany (~$20,000/mo vs ~$17,600/mo) because Rowena's stateside GS salary in a high-locality area can be $55,000–$70,000+. Boys are near mom. Kirk has the professional upside of Europe. The split is temporary — Kirk's Germany window has a defined endpoint. The key action is Rowena filing USAJOBS applications under E.O. 13473 NOW, before Kirk separates, so she has a job lined up before the SOFA question forces the decision.
+    </div>
+  </div>
+</div>
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-plan-b': function() { return `
+<div class="alert alert-blue"><strong>📋 PLAN B — CONTINGENCY:</strong> Activated if Plan A does not confirm by Nov 2026, or if being stateside near your boys outweighs the Europe income advantage. Stateside GS or contractor role as primary income. Import/distribution business as parallel income stream (Plan C complement). Location anchored to boys' college geography.</div>
+
+<div class="path-cols">
+  <div class="path-box pa"><div class="path-hdr">ADVANTAGES</div>
+    <div class="path-li hi">Physical proximity to boys during college years</div>
+    <div class="path-li hi">VOSB + E.O. 13473 = strong GS competitive advantage</div>
+    <div class="path-li hi">LSS BB + PMP competitive at GS-12/GS-13</div>
+    <div class="path-li hi">Business can run in parallel — dual income from day 1</div>
+    <div class="path-li hi">VA disability optimized before stateside return</div>
+    <div class="path-li hi">Rowena transitions GS via E.O. 13473 or CEAT</div>
+    <div class="path-li hi">Florida/Texas/Virginia — no or low state income tax</div>
+  </div>
+  <div class="path-box pb"><div class="path-hdr">RISKS</div>
+    <div class="path-li warn">Lower initial salary than Europe contractor roles</div>
+    <div class="path-li warn">PCS cost and disruption near separation date</div>
+    <div class="path-li warn">Business startup requires capital and active attention</div>
+    <div class="path-li warn">USAJOBS competition even with veteran preference</div>
+    <div class="path-li warn">U.S. economic climate uncertainty affects job market</div>
+  </div>
+  <div class="path-box pc"><div class="path-hdr">TARGET LOCATIONS</div>
+    <div class="path-li">San Antonio TX — JBSA, no state tax, Filipino/Caribbean community, SAFACC network</div>
+    <div class="path-li">Hampton Roads VA — strongest contracting corridor, DeCA HQ 2hrs away</div>
+    <div class="path-li">Tampa/Lakeland FL — MacDill AFB, Port Tampa, no state tax</div>
+    <div class="path-li">Jacksonville FL — JAXPORT Caribbean imports, NAS Jax commissary</div>
+  </div>
+</div>
+
+${tasks('pb-tasks','s-blue','📋','Plan B — Action items',[
+  {id:'b0',n:'Set USAJOBS job alerts NOW — do not wait for Oct decision',d:'E.O. 13473 noncompetitive hiring advantage expires when Kirk separates. Set alerts now for: GS-2001 General Supply Specialist, GS-0346 Logistics Management Specialist, GS-0301 Program Analyst, GS-1101 Contracting at target cities. Kirk applies using E.O. 13473 designation while active. Rowena applies separately — her authority also active now.',tags:['b-pb','b-now'],date:'Do now'},
+  {id:'b1',n:'Update USAJOBS federal resume for GS-12/13 target roles',d:'Federal resume differs from contractor resume: longer, narrative, duty-description heavy, tailored per vacancy announcement. Translate 21st TSC experience into KSA language. LSS BB and PMP are competitive at GS-12/13. Target series: GS-2001, GS-0346, GS-0301, GS-0343 in target locations.',tags:['b-pb'],date:'Sep 2026'},
+  {id:'b2',n:'Research stateside contractor market — Booz Allen, SAIC, Leidos, KBR',d:'Defense contractor market near JBSA, CENTCOM/SOCOM at MacDill, Fort Belvoir/Pentagon corridor, and Joint Base Langley-Eustis is robust. Theater logistics, GCSS-Army, and LSS BB profile is competitive for logistics systems analyst and supply chain roles at $90K–$130K. Better near-term income than GS entry.',tags:['b-pb'],date:'Sep–Oct 2026'},
+  {id:'b3',n:'Anchor Plan B location to boys\' college geography',d:'Plan B location should optimize around where the boys are going to school. If Texas — San Antonio. If Virginia — Hampton Roads covers Fort Belvoir corridor. If Florida — Tampa or Jacksonville. Location drives everything: job market search, business warehouse ZIP codes, Rowena GS transfer target, housing market.',tags:['b-pb','b-all'],date:'Decide Sep 2026'},
+  {id:'b4',n:'Form Florida LLC remotely — can be done from Germany now',d:'Florida LLC formation is entirely online via sunbiz.org. EIN from IRS — instant. Registered agent service $100–$300/year. Do not wait to be stateside. If Plan B or C activates, the LLC is already formed. Simultaneously: open business bank account, file SAM.gov registration, file VOSB at SBA.gov. Total stack takes 2–3 weeks.',tags:['b-pb','b-pc'],date:'Sep 2026'},
+  {id:'b5',n:'Coordinate Rowena stateside GS transition — E.O. 13473 + CEAT',d:'Rowena\'s E.O. 13473 noncompetitive appointment authority is active now while Kirk is on duty. She should be applying to stateside GS positions in child development (GS-0101), education program specialist (GS-1701), and program admin (GS-0301) in the target city now. CEAT transfer (if in CYS/NAF) is a parallel path. Both options expire at Kirk\'s separation.',tags:['b-pb'],date:'Apply now'},
+  {id:'b6',n:'Veteran Institute for Procurement (VIP) — apply fall 2026',d:'Free intensive federal procurement training for VOSB/SDVOSB businesses. Teaches how to compete for and win federal contracts — directly applicable if business is the Plan B parallel income. Apply at nationalveteransbusiness.org. Spots fill fast — apply as soon as VOSB certification is filed.',tags:['b-pb','b-pc'],date:'Fall 2026'},
+])}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-plan-c': function() { return `
+<div class="alert alert-amber"><strong>⚡ PLAN C — 7-MONTH VIABILITY WINDOW (closes Nov 2026):</strong> Caribbean & Filipino import/distribution business as primary livelihood. Currently Plan C. Upgrades to Plan B if 3 of 4 viability criteria are met. Business plan is drafted. Capital path and supplier contacts are the two open gaps. Do not commit startup capital until primary income (Plan A or B) is confirmed and stable.</div>
+
+${sec('s-coral','📊','7-Month Viability Assessment — Assess by Nov 2026',`
+  <div class="tbl-wrap">
+  <table class="viab">
+    <tr><th>Criteria</th><th>Status</th><th>Action Required</th></tr>
+    <tr><td>Business plan complete</td><td class="ok">✅ DONE</td><td>Replace [Your Company Name] placeholders. Finalize financial model with your actual retirement income floor.</td></tr>
+    <tr><td>Startup capital identified ($38K–$113K)</td><td class="warn">⏳ PARTIAL</td><td>Model retirement pay + VA rating = monthly floor. Calculate startup gap. SBA Veterans Advantage 7(a) — talk to VBOC lender.</td></tr>
+    <tr><td>Supplier contacts made (Caribbean + Filipino)</td><td class="bad">❌ NOT STARTED</td><td>ANUGA Cologne Oct 2026 — attend. Research Caribbean food distributors in FL and NY. Filipino importers in CA. Need at least 3 contacts with pricing before Nov.</td></tr>
+    <tr><td>Florida property market researched</td><td class="bad">❌ NOT STARTED</td><td>Research LoopNet and commercial listings in Lakeland (33811), Jacksonville outskirts (32218), Ocala region (34473). Model lease vs. purchase cost. Verify zoning. Do not sign anything yet.</td></tr>
+    <tr><td>LLC & federal compliance framework</td><td class="warn">⏳ READY TO FILE</td><td>Florida LLC can be formed now remotely. EIN instant. SAM.gov takes days. VOSB at SBA.gov. Complete this stack in Sep 2026.</td></tr>
+    <tr><td>E-commerce channel foundation</td><td class="bad">❌ NOT STARTED</td><td>Domain registration. Shopify or WooCommerce skeleton. Military-market product research. APO/FPO shipping research. Low cost to start.</td></tr>
+  </table>
+  <div style="padding:10px 0 2px;font-size:11px;color:var(--text2)">Score 4/6 by Nov 2026 → Plan C upgrades to Plan B. Score 3/6 → Plan C deferred to Year 2 side income alongside Plan A or B.</div>
+  </div>
+`)}
+
+${tasks('pc-tasks','s-coral','📋','Plan C — Action items (next 7 months)',[
+  {id:'c0',n:'ANUGA Cologne — Oct 2026. Register now.',d:'You are in Germany — this is a massive free advantage that stateside importers would pay thousands to access. ANUGA is the world\'s largest food trade show. Caribbean and Filipino exporters attend. This is Phase 1 supplier outreach. Register at anuga.com. Attend even one day. Collect contacts, pricing sheets, and MOQ information from 5+ suppliers.',tags:['b-pc','b-now'],date:'Oct 2026 — register now'},
+  {id:'c1',n:'Finalize business plan — replace placeholders, model real numbers',d:'The business plan document is drafted and validated. Key work: replace all [Your Company Name] placeholders with your actual company name, update the financial projections with your real retirement income floor (retired pay + projected VA disability = guaranteed monthly), and confirm startup capital gap. Then present to a SCORE mentor for external validation.',tags:['b-pc'],date:'Sep 2026'},
+  {id:'c2',n:'Form Florida LLC remotely from Germany',d:'Entirely online via sunbiz.org. EIN from IRS — instant. Registered agent service ~$150/year. Once formed: open business bank account (Navy Federal allows online for existing customers), file SAM.gov registration (get UEI), file VOSB at SBA.gov. This stack takes 2–3 weeks and costs under $500. Nothing about this requires you to be stateside.',tags:['b-pc'],date:'Sep 2026'},
+  {id:'c3',n:'Research Florida warehouse properties in target ZIP codes',d:'LoopNet.com and commercial real estate agents. Target: Lakeland/Plant City (33811/33810), Jacksonville outskirts (32218/32219), Ocala region (34473/34481). Ideal: 1–5+ acres, no HOA, detached metal structure, truck access, commercial vehicle parking, flood-safe. Research and model lease costs only — do not sign anything until Plan C is confirmed as Plan B.',tags:['b-pc'],date:'Oct–Nov 2026'},
+  {id:'c4',n:'Startup capital path — SBA Veterans Advantage 7(a) loan',d:'Build your income floor model: military retirement pay + projected VA disability rating = guaranteed monthly income regardless of business performance. Calculate how much startup capital you can contribute without touching emergency reserve. The gap is your SBA loan amount. Talk to an SBA lender through VBOC — they will tell you qualification and amount quickly. Plan A/B salary removes pressure to rush this.',tags:['b-pc'],date:'Sep–Oct 2026'},
+  {id:'c5',n:'SCORE Florida chapter — get a mentor before you leave Germany',d:'Free mentorship via score.org. Florida chapters statewide. A SCORE mentor will review your business plan, give honest external validation, and connect you with lenders and networks. Establish the relationship now online so it is active when you land stateside. This costs nothing.',tags:['b-pc','b-green'],date:'Sep 2026'},
+  {id:'c6',n:'Complete Boots to Business intro course at KMC',d:'Contact KMC transition center — IVMF delivers B2B at select OCONUS installations. Must complete before separation. Completion unlocks B2B Revenue Readiness (free 6-week online follow-on at Mississippi State University that turns a concept into an operating model). Both are free.',tags:['b-pc'],date:'Schedule now'},
+  {id:'c7',n:'DeCA vendor pathway research — begin product selection',d:'DeCA vendor pathway is Plan C\'s highest-value long-term channel. Begin identifying which products for commissary supply. GS1 UPC registration, FDA-compliant labeling, and product spec sheets take time. Research commissaries.com vendor portal. Identify 3–5 target SKUs for Phase 2 commissary submission.',tags:['b-pc'],date:'Nov 2026+'},
+])}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-va': function() { return `
+<div class="alert alert-red"><strong>🔴 BDD TARGET: File 180–90 days before 30 APR 2027. Window opens NOV 2026, hard closes FEB 2027. FILE AT 180 DAYS (Nov 2026) — not at the 90-day deadline. Earlier filing = VA begins processing before separation = faster first payment and rating decision.</strong></div>
+
+${tasks('va-appts','s-red','🏥','Priority medical appointments — complete before Feb 2027',[
+  {id:'v0',n:'1 — Behavioral Health evaluation',d:'Assess PTSD, anxiety, depression, insomnia, irritability, hypervigilance, occupational impact, and social impairment. Do NOT minimize. Explain bad days, flare-ups, how symptoms affect work, sleep, relationships, concentration. This is often the highest-value rating category and the one most veterans underreport. A diagnosis of combat/operational stress reaction is claimable even without formal PTSD.',tags:['b-red'],date:'PRIORITY 1'},
+  {id:'v1',n:'2 — Sleep Medicine / sleep study',d:'Evaluate sleep apnea (50% rating if confirmed — significant), daytime fatigue, interrupted sleep, insomnia. A confirmed sleep apnea diagnosis that requires a CPAP often rates at 50% independently. Do not claim sleep apnea without a confirmed study — but get the study done if any symptoms exist.',tags:['b-red'],date:'PRIORITY 2'},
+  {id:'v2',n:'3 — Orthopedics / Physical Therapy',d:'Document: back/dorsalgia (lumbar forward flexion in degrees is key for rating), left knee/chondromalacia, right shoulder, chest wall/costochondritis — all with active range-of-motion measurements, pain levels, instability, and functional limitations. Active ROM measured by a provider is significantly stronger than patient self-report alone.',tags:['b-red'],date:'PRIORITY 3'},
+  {id:'v3',n:'4 — Neurology / Hand Specialist',d:'Evaluate ulnar nerve entrapment / cubital tunnel syndrome, paresthesia, grip weakness, numbness, and left wrist pain. Nerve conduction study (EMG/NCS) is the gold standard — request one if not done. Grip strength measurements matter for rating calculations on upper extremity conditions.',tags:['b-red'],date:'PRIORITY 4'},
+  {id:'v4',n:'5 — Audiology',d:'Evaluate hearing and tinnitus. Only claim if current symptoms exist and audiology supports them. Tinnitus alone typically rates 10%. Bilateral hearing loss rates separately. 20+ years Army service = noise exposure documentation regardless of specific incidents.',tags:['b-red'],date:'PRIORITY 5'},
+  {id:'v5',n:'6 — Cardiology / PCM BP follow-up',d:'Document: current medications, BP readings over time, number of medications required, any cardiac symptoms. Hypertension rates 10%–60% depending on medication requirement and BP levels. Build a BP log covering 6+ months — submit with BDD as evidence of chronicity and treatment requirement.',tags:['b-red'],date:'PRIORITY 6'},
+  {id:'v6',n:'7 — Kidney function follow-up & nephrology referral',d:'Repeat labs. Assess elevated creatinine/GFR concerns. Even if mild now, document it — rating can increase if condition progresses. Chronic kidney disease rates 0%–100% based on creatinine clearance. Abnormal labs in your service record are the evidence base for service connection.',tags:['b-red'],date:'PRIORITY 7'},
+])}
+
+${tasks('va-claim','s-amber','📁','BDD Claim — Conditions and strategy',[
+  {id:'v7',n:'Contact a VSO now — DAV or VFW for free BDD assistance',d:'DAV and VFW file for free and are statistically associated with higher average ratings than solo filings. They know CFR 38 rating criteria. OCONUS veterans can work with VSOs remotely via email and phone. Contact DAV at va.gov/decision-reviews/ or through your installation. Do not file BDD without a VSO reviewing your claim list first.',tags:['b-red','b-now'],date:'Do now'},
+  {id:'v8',n:'Claim all documented conditions — do not self-screen',d:'Claim: left knee/chondromalacia, back/dorsalgia, right shoulder, chest wall/costochondritis, hypertension, left wrist, cubital tunnel/ulnar nerve, paresthesia, insomnia/sleep disturbance, combat/operational stress reaction, PTSD/anxiety/depression if diagnosed, kidney function, allergic rhinitis, chronic allergic conjunctivitis. Tinnitus/hearing if audiology confirms. Sleep apnea if study confirms. Each condition rated separately — even 10% conditions compound.',tags:['b-now'],date:'BDD filing window'},
+  {id:'v9',n:'Apply for VGLI within 240 days of separation — do not miss',d:'After separation, SGLI stops 120 days later. You have 240 days from separation to convert to VGLI without medical underwriting — no health exam required. After day 240, standard health screening applies and conditions documented in your BDD could affect eligibility. Apply before day 240 from 30 APR 2027.',tags:['b-red'],date:'Within 240 days of separation'},
+  {id:'v10',n:'Build symptom impact statements for each condition',d:'For each condition: write a statement explaining how it affects work (lifting, standing, stairs, prolonged sitting), sleep, concentration, and daily life. Include worst days, not average days. These statements are submitted with the BDD and directly support the C&P examiner\'s rating decision. Your VSO will help you format these.',tags:['b-now'],date:'Before BDD filing'},
+])}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-finance': function() { return `
+<div class="alert alert-blue"><strong>💰 Know your income floor before making any plan decision. The numbers below determine whether Plan A is financially viable for the family unit, and how much startup risk Plan C can absorb.</strong></div>
+
+${sec('s-purple','💵','Income Stack — All three plans compared',`
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Income Source</th><th>Plan A (Europe)</th><th>Plan B (Stateside)</th><th>Plan C (B2B Primary)</th></tr>
+    <tr><td>Military Retired Pay (E-7, 20+ yrs)</td><td class="money">$2,500–$3,200/mo</td><td class="money">$2,500–$3,200/mo</td><td class="money">$2,500–$3,200/mo</td></tr>
+    <tr><td>VA Disability Comp (target 90%+, CRDP)</td><td class="money">$2,100–$3,600+/mo</td><td class="money">$2,100–$3,600+/mo</td><td class="money">$2,100–$3,600+/mo</td></tr>
+    <tr><td>Kirk primary employment</td><td class="money">$7,000–$10,800/mo</td><td class="money">$5,400–$8,900/mo</td><td class="money">$0 (building Year 1)</td></tr>
+    <tr><td>Rowena income</td><td class="money">$3,000–$4,500/mo<br><span style="font-size:10px;color:var(--amber)">⚠️ Germany GS conditional on SOFA employment authorization</span></td><td class="money">$4,500–$6,000/mo<br><span style="font-size:10px;color:var(--green)">Stateside GS via E.O. 13473</span></td><td class="money">$4,500–$6,000/mo</td></tr>
+    <tr><td>Business net income</td><td style="color:var(--text3)">—</td><td class="money">$0–$2,000/mo (Yr 2)</td><td class="money">$2,000–$8,000/mo (Yr 2+)</td></tr>
+    <tr style="background:var(--surface3)"><td><strong>Conservative Combined Floor</strong></td><td class="money"><strong>~$16,800/mo</strong></td><td class="money"><strong>~$15,300/mo</strong></td><td class="money"><strong>~$10,400/mo</strong></td></tr>
+    <tr class="note-row"><td colspan="4">Note: VA disability tax-free at 10%+. CRDP: at 50%+ VA rating you receive FULL retired pay AND full VA comp — no offset. All figures gross before tax.</td></tr>
+  </table>
+  <div style="padding:12px 0 2px;font-size:12px;color:var(--text2);line-height:1.7">
+  <strong style="color:var(--green)">Plan A floor — best case (both in Germany, ~$17,600/mo):</strong> Retired pay + VA + ManTech + Rowena Germany GS <em>if SOFA employment confirmed</em>. If Rowena's Germany GS does not survive SOFA transition, reduce by ~$3,500/mo.<br>
+  <strong style="color:var(--teal)">Plan A Hybrid (Kirk Germany + Rowena stateside, ~$19,000–$20,500/mo):</strong> Actually higher combined income. Kirk contractor + retirement + VA. Rowena high-locality GS stateside. Boys near mom. Strongest combined financial position of all scenarios.<br>
+  <strong style="color:var(--blue)">Plan B floor (~$15,300/mo):</strong> Slightly lower but stateside proximity to boys. Florida/Texas no state income tax offsets the salary gap. Business running parallel from Year 2 closes the difference.<br>
+  <strong style="color:var(--coral)">Plan C caution (~$10,400/mo):</strong> Business Year 1 is likely negative. The floor is retired pay + VA + Rowena only. This is livable but thin for two college tuitions. Plan C as primary livelihood requires Plan A or B to be the income base for at least 18–24 months first.
+  </div>
+  </div>
+`)}
+
+${tasks('fin-tasks','s-purple','📊','Financial action items',[
+  {id:'f0',n:'Understand CRDP — you keep BOTH retired pay and VA comp at 50%+',d:'Concurrent Retirement and Disability Pay (CRDP) eliminated the old dollar-for-dollar offset. At 50%+ VA rating: full military retired pay AND full VA disability tax-free simultaneously. BDD strategy targeting 90%+ is financially critical — not just medically. At 90%: ~$3,600/month VA comp, tax-free, on top of full retired pay.',tags:['b-purple'],date:'Understand now'},
+  {id:'f1',n:'TSP Roth in-plan conversion — model it before Dec 2026',d:'New Jan 2026: convert Traditional TSP to Roth within the plan. Minimum $500. Taxes owed in conversion year. Model the conversion while still on military pay — your marginal rate is known. Post-separation: VA disability is tax-free, retired pay is taxable at lower amount — the bracket changes. Strategic partial conversion now may be optimal. Talk to a military financial advisor first.',tags:['b-purple'],date:'Before Dec 2026'},
+  {id:'f2',n:'Model both boys\' college costs + Kirk\'s GI Bill education plan',d:'Two separate buckets: (1) Boys\' college — build a 4-year projection per son (tuition + room/board + expenses, years of overlap, how much you contribute monthly). Without GI Bill transfer, their funding comes from your income + any 529/savings. (2) Kirk\'s GI Bill — Post-9/11 covers 100% tuition for the 4 remaining BA classes + BAH housing stipend + $1,000/year books. After BA, the same GI Bill continues into your Masters program. Map remaining entitlement months against your degree completion timeline to know exactly how far it stretches.',tags:['b-purple'],date:'Sep 2026'},
+  {id:'f3',n:'Open Roth IRA — max out alongside TSP in final working years',d:'2026 contribution limit: $7,000 ($8,000 if 50+). Roth IRA = no required minimum distributions, tax-free growth and withdrawal. Combined with TSP Roth conversion: builds a significant tax-free income layer for long-term retirement. Verify income eligibility at your current compensation level.',tags:['b-purple'],date:'Now'},
+  {id:'f4',n:'Military OneSource financial counseling — free now and 365 days post-separation',d:'Free financial counseling through Military OneSource. Counselors can model your income stack, review SBP election, validate TSP conversion strategy, and model college costs. Call 800-342-9647 or militaryonesource.mil. Use now, not just after separation.',tags:['b-purple'],date:'Use now'},
+])}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-family': function() { return `
+<div class="alert alert-amber"><strong>⚡ THE CORE TENSION:</strong> Plan A (Europe) is financially superior near-term. Your boys starting college creates a legitimate pull stateside. This is not a conflict — it is a sequencing question. The answer should come from financial modeling and your boys\' input, not from defaulting to one plan without evaluating the other.</div>
+
+${tasks('fam-tasks','s-pink','👨‍👩‍👦','Family — Decisions that shape the plan',[
+  {id:'fam0',n:'Determine where both boys are going to school — and when',d:'Are they starting at the same time? Same state? In-state vs. out-of-state tuition matters significantly. If both Texas — San Antonio is right for Plan B. If Virginia — Hampton Roads. If Florida — Tampa or Jacksonville. The college location anchors the Plan B geography. If they are at different schools in different states, San Antonio (central) or the stronger job market wins.',tags:['b-all'],date:'Decide Sep 2026'},
+  {id:'fam1',n:'Sons\' college funding — GI Bill stays with Kirk, plan their path separately',d:'GI Bill is retained for Kirk\'s own BA completion (4 classes) and subsequent Masters program — it does not transfer to the boys. Their college funding comes from your retirement income stack (retired pay + VA comp + contractor/GS salary gives strong monthly margin). Research: FAFSA eligibility as dependents of a military retiree, Yellow Ribbon program schools, military-affiliated scholarships (AMVETS, DAV, American Legion), and any state veteran dependent tuition waivers in your target location. San Antonio (Texas): Texas Hazlewood Act gives veterans and their children up to 150 credit hours of tuition-free education at TX state schools — a significant benefit if Plan B lands in Texas.',tags:['b-all'],date:'Sep 2026'},
+  {id:'fam2',n:'Have the Europe conversation with your boys — with the financial data',d:'Do not make the Plan A vs. Plan B decision without your boys\' input. Show them the financial picture: Plan A generates significantly more income that directly funds their college. Plan B means physical proximity but with less margin. They may surprise you. This is ultimately a family decision wearing logistics clothing.',tags:['b-all'],date:'Sep 2026'},
+  {id:'fam3',n:'Plan A visit schedule — Europe is not absence',d:'If Plan A executes, model the visit schedule: flights Germany to major U.S. cities run $400–$900 round trip on advance purchase. With contractor salary + retirement pay, 4–6 visits per year is financially realistic. Spring break, summer, Thanksgiving, Christmas — college schedules are predictable. Absence is manageable with intentionality and a clear schedule.',tags:['b-pa'],date:'Model before deciding'},
+  {id:'fam4',n:"Rowena's career in the decision — she's a co-decision maker",d:"Rowena's Germany GS job, FERS accrual, and career trajectory are tied to Plan A. Her stateside GS opportunities (E.O. 13473, GS-9+ via degree completion, CEAT transfer) are tied to Plan B. She has both career and family stakes in this decision. Map her preferences explicitly — her career path is not a supporting factor, it is a primary input.",tags:['b-all'],date:'Sep 2026'},
+  {id:'fam5',n:'Emergency protocol — what happens if a boy needs you urgently from Germany',d:'Model the emergency logistics: German airports to major U.S. cities in 10–14 hours with same-day booking. Emergency flights run $1,500–$4,000 but are one-time costs. ManTech and most contractors have emergency leave provisions. Having a funded emergency travel reserve ($5,000) eliminates this as a Plan A objection.',tags:['b-pa'],date:'Plan now'},
+])}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-timeline': function() { return `
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;font-size:11px;font-family:var(--mono)">
+  <span style="color:var(--green)">● Plan A</span>
+  <span style="color:var(--blue)">● Plan B</span>
+  <span style="color:var(--coral)">● Plan C</span>
+  <span style="color:var(--purple)">● All plans</span>
+  <span style="color:var(--red)">● Critical</span>
+  <span style="color:var(--amber)">◆ Decision gate</span>
+</div>
+
+<div class="tl">
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--red);background:var(--red)"></div>
+    <div class="tl-date">MAY–AUG 2026 — NOW</div>
+    <div class="tl-title">Foundation & Critical Actions</div>
+    <div class="tl-body">LSS BB Control Tollgate prep (31 AUG hard deadline — RM assigned, on track ✅). Set up myPay personal login and download all LES/W-2s. Use remaining TA before it expires 31 AUG — apply toward final BA classes or PMP. Update all beneficiary designations. Model TSP Roth conversion. Set USAJOBS job alerts. Begin medical appointment schedule. Map GI Bill entitlement months against BA completion + Masters program timeline.</div>
+    <div class="tl-pills"><span class="badge b-red">CRITICAL</span><span class="badge b-all">ALL PLANS</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--green);background:var(--green)"></div>
+    <div class="tl-date">31 AUG 2026 — ON SCHEDULE ✅</div>
+    <div class="tl-title">LSS BB Control Tollgate</div>
+    <div class="tl-body">RM identified and assigned. Project on track for 31 AUG completion. Remaining: PowerSteering/DEPMS documentation, confirm 30-day post-implementation data collection through June. Primary military milestone — green status.</div>
+    <div class="tl-pills"><span class="badge b-green">ON TRACK</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--red)"></div>
+    <div class="tl-date">31 AUG 2026 — HARD DEADLINE</div>
+    <div class="tl-title">⚡ Tuition Assistance expires</div>
+    <div class="tl-body">Any remaining TA balance is forfeited. Apply toward PMP prep courses or certification materials before this date. Do not leave money on the table.</div>
+    <div class="tl-pills"><span class="badge b-now">EXPIRES</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--coral)"></div>
+    <div class="tl-date">SEP–OCT 2026</div>
+    <div class="tl-title">Plan C viability assessment + ANUGA</div>
+    <div class="tl-body">ANUGA Cologne food trade show (Oct 2026) — supplier contacts for Caribbean and Filipino products. B2B Revenue Readiness course online. Florida LLC formation remotely. SCORE Florida mentor enrollment. Startup capital model finalized. Assess all 6 viability criteria by end of October.</div>
+    <div class="tl-pills"><span class="badge b-pc">PLAN C</span><span class="badge b-now">7-MONTH WINDOW</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--green)"></div>
+    <div class="tl-date">SEP–OCT 2026</div>
+    <div class="tl-title">ManTech reconnection — Plan A gate approaching</div>
+    <div class="tl-body">Warm reconnect with ManTech recruiter (reference previous acceptance). Submit updated contractor resume. Parallel outreach to Booz Allen, SAIC, Leidos, KBR Germany. Verify SOFA contractor status with JAG. Confirm Dec 2026 CSP target availability. Rowena's stateside GS applications live now via E.O. 13473.</div>
+    <div class="tl-pills"><span class="badge b-pa">PLAN A</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div>
+    <div class="tl-date">OCT–NOV 2026 — DECISION GATE #1</div>
+    <div class="tl-title">◆ Plan A confirmed OR Plan B activated</div>
+    <div class="tl-body">Has ManTech confirmed CSP for December?</div>
+    <div class="tl-gate">
+      <div class="gate-lbl">IF YES → PLAN A</div>
+      Confirm SOFA contractor status (JAG). Begin TRICARE Overseas enrollment prep. Rowena confirms CPAC path for Germany GS continuation. Prepare Germany-based business supplier outreach.
+    </div>
+    <div class="tl-gate" style="margin-top:8px">
+      <div class="gate-lbl">IF NO → PLAN B ACTIVATED</div>
+      Immediately begin aggressive USAJOBS applications (E.O. 13473 authority active). Confirm stateside target city based on boys' college location. Coordinate Rowena stateside GS applications. Research PCS logistics and housing in target city.
+    </div>
+    <div class="tl-pills" style="margin-top:8px"><span class="badge b-pa">PLAN A</span><span class="badge b-pb">PLAN B</span><span class="badge b-red">DECISION GATE</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div>
+    <div class="tl-date">NOV 2026 — DECISION GATE #2</div>
+    <div class="tl-title">◆ Plan C upgrades to Plan B or stays Plan C</div>
+    <div class="tl-body">Assess 4-of-6 viability criteria. Business plan done, capital identified, supplier contacts made, property researched, LLC formed, e-commerce skeleton live.</div>
+    <div class="tl-gate">
+      <div class="gate-lbl">IF 4/6 CRITERIA MET → PLAN C UPGRADES</div>
+      Plan C becomes parallel to Plan A or B. Business runs alongside primary income. Begin product inventory buildup from Germany if staying, or target Florida warehouse if moving stateside.
+    </div>
+    <div class="tl-gate" style="margin-top:8px">
+      <div class="gate-lbl">IF BELOW 4/6 → PLAN C DEFERRED</div>
+      Plan C deferred to Year 2 post-stabilization side income. Do not commit startup capital until primary income is confirmed and stable for 6+ months.
+    </div>
+    <div class="tl-pills" style="margin-top:8px"><span class="badge b-pc">PLAN C</span><span class="badge b-red">DECISION GATE</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--green)"></div>
+    <div class="tl-date">DEC 2026 — TARGET</div>
+    <div class="tl-title">ManTech CSP internship begins</div>
+    <div class="tl-body">Career Skills Program start with ManTech Germany (Plan A). Continues through terminal leave and into post-separation full-time hire. Maintains military pay and benefits during CSP period.</div>
+    <div class="tl-pills"><span class="badge b-pa">PLAN A</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--red)"></div>
+    <div class="tl-date">NOV 2026–FEB 2027 — BDD WINDOW</div>
+    <div class="tl-title">🔴 VA Benefits Delivery at Discharge filing</div>
+    <div class="tl-body">File at the 180-day mark (Nov 2026) — not the 90-day deadline. All priority medical appointments completed: Behavioral Health, Sleep Study, Orthopedics, Neurology, Audiology, Cardiology, Kidney. VSO (DAV/VFW) reviewing claim list. Symptom impact statements written. Evidence package uploaded. File at va.gov/disability.</div>
+    <div class="tl-pills"><span class="badge b-red">CRITICAL</span><span class="badge b-all">ALL PLANS</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--purple)"></div>
+    <div class="tl-date">FEB–MAR 2027</div>
+    <div class="tl-title">PMP certification target completion</div>
+    <div class="tl-body">PMI PMP exam. Coordinate scheduling around VA appointments and CSP/Mantec start. PMP strengthens all three plans. Verify 35-hour PM education requirement is met. USO support for study materials.</div>
+    <div class="tl-pills"><span class="badge b-all">ALL PLANS</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div>
+    <div class="tl-date">FEB 2027 — DECISION GATE #3</div>
+    <div class="tl-title">◆ Where are you landing — three-way branch</div>
+    <div class="tl-body">Final physical location decision — now three scenarios based on CPAC's Rowena SOFA answer. Drives: TRICARE enrollment, DEERS update, PCS logistics, Rowena employment path.</div>
+    <div class="tl-gate">
+      <div class="gate-lbl">SCENARIO 1 — BOTH IN GERMANY (PLAN A FULL)</div>
+      CPAC confirmed Rowena's Germany GS employment survives contractor SOFA. TRICARE Select Overseas via International SOS. ManTech full-time hire. Business running remotely.
+    </div>
+    <div class="tl-gate" style="margin-top:8px">
+      <div class="gate-lbl">SCENARIO 2 — HYBRID (KIRK GERMANY / ROWENA STATESIDE)</div>
+      CPAC confirmed Rowena's Germany employment ends. Rowena executes stateside GS job filed under E.O. 13473. Kirk stays Germany on contractor SOFA. Combined income ~$19,000–$20,500/mo — highest of all scenarios. Boys near mom.
+    </div>
+    <div class="tl-gate" style="margin-top:8px">
+      <div class="gate-lbl">SCENARIO 3 — BOTH STATESIDE (PLAN B/C)</div>
+      ManTech did not confirm OR Kirk's contractor SOFA not established. DEERS update triggers 90-day TRICARE enrollment window. Finalize target city. Rowena stateside GS via E.O. 13473. Business warehouse scouting begins.
+    </div>
+    <div class="tl-pills" style="margin-top:8px"><span class="badge b-red">DECISION GATE</span><span class="badge b-all">ALL PLANS</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--amber)"></div>
+    <div class="tl-date">1 APR 2027</div>
+    <div class="tl-title">Terminal leave begins</div>
+    <div class="tl-body">Still on active duty status. Full pay and benefits including TRICARE Prime continue during terminal leave. Use this period for VA medical appointments, exam follow-ups, final out-processing. Confirm GI Bill entitlement months remaining and select first post-separation class (final 4 toward Applied Supply Chain Management BA).</div>
+    <div class="tl-pills"><span class="badge b-now">TERMINAL LEAVE</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--red);background:var(--red)"></div>
+    <div class="tl-date">30 APR 2027</div>
+    <div class="tl-title">🔴 Separation date</div>
+    <div class="tl-body">Official release from active federal service. Review DD-214 carefully before signing. Retired pay begins 1 MAY 2027. GI Bill eligibility activates for post-separation use — enroll in first class toward BA completion (4 remaining). SGLI begins 120-day wind-down. VGLI conversion window opens (240 days). TRICARE enrollment window: 90 days to select retiree plan.</div>
+    <div class="tl-pills"><span class="badge b-red">SEPARATION</span></div>
+  </div>
+
+  <div class="tl-item">
+    <div class="tl-dot" style="border-color:var(--green)"></div>
+    <div class="tl-date">MAY 2027+</div>
+    <div class="tl-title">Civilian life begins — Plan executing</div>
+    <div class="tl-body">VA rating decision expected (BDD filed at 180 days = likely processed at or before separation). Military OneSource available free for 365 days. Plan A: ManTech full-time hire. Plan B: GS or contractor role, business in early stage. Plan C complement: first inventory, supplier agreements live, e-commerce launching.</div>
+    <div class="tl-pills"><span class="badge b-green">POST-SEPARATION</span><span class="badge b-all">ALL PLANS</span></div>
+  </div>
+
+</div>
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-sons': function() { return `
+
+<div class="alert alert-green"><strong>✅ SHORT ANSWER: YES — fully and well.</strong> Staying in Germany as a contractor does not limit your sons' college opportunities. With your retirement income stack (~$17,600/mo combined floor) you can fund their education directly. They also retain military retiree dependent benefits for life and qualify for multiple scholarship streams. In some scenarios, your Germany position actually gives them access to paths cheaper and better than anything stateside.</div>
+
+<div class="sum-bar">
+  <div class="sum-item"><div class="sum-n" style="color:var(--green)">$0</div><div class="sum-l">Tuition — German public universities</div></div>
+  <div class="sum-item"><div class="sum-n" style="color:var(--blue)">$2,500</div><div class="sum-l">AER scholarship / son / year</div></div>
+  <div class="sum-item"><div class="sum-n" style="color:var(--amber)">150 hrs</div><div class="sum-l">Texas Hazlewood (if TX domicile)</div></div>
+  <div class="sum-item"><div class="sum-n" style="color:var(--purple)">26</div><div class="sum-l">Age — TRICARE Young Adult coverage</div></div>
+  <div class="sum-item"><div class="sum-n" style="color:var(--coral)">$0</div><div class="sum-l">Space-A flights — Germany → USA</div></div>
+</div>
+
+${sec('s-green','🎯','Benefits they keep REGARDLESS of where Kirk lives — lifetime retiree dependent rights',`
+<div style="padding:14px 16px">
+<div class="g2">
+  <div class="g-box">
+    <div class="g-ttl">Healthcare</div>
+    <div class="g-li hi">TRICARE Young Adult — they stay covered as retiree dependents up to age 26. Premium ~$230/mo vs. $400–700/mo civilian plans. Biggest single financial benefit they receive.</div>
+    <div class="g-li">Dental and vision through FEDVIP at group rates once Kirk enrolls as retiree.</div>
+  </div>
+  <div class="g-box">
+    <div class="g-ttl">Base Access & Benefits</div>
+    <div class="g-li hi">Commissary and Exchange (PX/BX) access for life — 25–30% savings on groceries, electronics, clothing. Significant over 4 years of college if near an installation.</div>
+    <div class="g-li hi">Space-A (Space Available) travel — fly military aircraft Germany → CONUS essentially free as retiree dependents. Visit Kirk in Germany on breaks for near-zero airfare.</div>
+    <div class="g-li">MWR recreation discounts, legal assistance, tax preparation.</div>
+  </div>
+</div>
+<div class="g2" style="margin-top:10px">
+  <div class="g-box">
+    <div class="g-ttl">Scholarship Eligibility — Military Retiree Dependents</div>
+    <div class="g-li hi">Army Emergency Relief (AER) — Maj. Gen. James Ursano Scholarship — up to $2,500/year per son. Need-based. Apply annually through aerhq.org. Available to children of active and retired Army members.</div>
+    <div class="g-li hi">Scholarships for Military Children (Fisher House Foundation) — up to $5,000. Applied at commissary stores. Each commissary selects one recipient. eligibility.com/militarychild</div>
+    <div class="g-li">AMVETS National Scholarships — up to $4,000/year for children of veterans.</div>
+    <div class="g-li">American Legion scholarships — multiple programs, varying amounts.</div>
+    <div class="g-li">Veterans of Foreign Wars (VFW) — Voice of Democracy scholarship + auxiliary scholarships.</div>
+    <div class="g-li">NCOA Scholarship Foundation — for children of NCOs specifically.</div>
+    <div class="g-li">Pat Tillman Foundation — for veterans and military families (competitive, high value).</div>
+    <div class="g-li">MOAA (Military Officers Association) — not applicable (NCO), but check NCOAA equivalent.</div>
+  </div>
+  <div class="g-box">
+    <div class="g-ttl">If They Get a Full Scholarship</div>
+    <div class="g-li hi">ROTC Full Scholarship — covers 100% tuition + $420/month living stipend + $900/semester books. In exchange: 4-year active duty service commitment after graduation. Strong path if either son wants to serve. Available Army, Navy/Marine, Air Force.</div>
+    <div class="g-li hi">Full Merit Scholarship (school-specific) — many universities offer full rides to high-achieving students. TRICARE still applies on top. Kirk's income provides spending money. Net cost = near zero.</div>
+    <div class="g-li">National Merit Scholarship — $2,500 one-time, but opens corporate sponsor scholarships that can be $5,000–$10,000/year through same program.</div>
+    <div class="g-li">If either son earns any substantial scholarship, Kirk's income stack means the remainder is fully coverable without debt or selling assets.</div>
+  </div>
+</div>
+</div>
+`)}
+
+${sec('s-blue','🌍','PATH A — Study in Europe (Kirk stays Germany, sons come to him)',`
+<div style="padding:14px 16px">
+<div class="alert alert-green" style="margin-bottom:1rem"><strong>This is the most underrated option.</strong> If Kirk is in Germany, sons can live with him (zero housing cost), attend a German or European university for free or near-free, and get a legitimate internationally recognized degree — while saving Kirk tens of thousands per year.</div>
+<table>
+  <tr><th>Country</th><th>Annual Tuition</th><th>Language</th><th>Notes</th></tr>
+  <tr><td><strong>Germany 🇩🇪</strong></td><td style="color:var(--green);font-family:var(--mono)">€0 – €350/semester admin fee</td><td>German + English programs</td><td>Public universities are free for all international students. 1,800+ English-taught programs. Sons living with Kirk = $0 housing. Degree recognized globally.</td></tr>
+  <tr><td><strong>Norway 🇳🇴</strong></td><td style="color:var(--green);font-family:var(--mono)">$0 — FREE</td><td>English programs widely available</td><td>Norwegian public universities are tuition-free for all. High quality of life. Living costs are higher but offset by zero tuition.</td></tr>
+  <tr><td><strong>France 🇫🇷</strong></td><td style="color:var(--green);font-family:var(--mono)">€170 – €650/year</td><td>Growing English programs</td><td>Public university fees are extremely low. Paris and Lyon are top academic hubs. Grandes Écoles require French.</td></tr>
+  <tr><td><strong>Netherlands 🇳🇱</strong></td><td style="color:var(--amber);font-family:var(--mono)">€2,200 – €15,000/year</td><td>Majority of programs in English</td><td>One of Europe's best English-language university systems. Amsterdam, Delft, Leiden. Very accessible from Germany.</td></tr>
+  <tr><td><strong>Spain 🇪🇸</strong></td><td style="color:var(--green);font-family:var(--mono)">€750 – €2,100/year</td><td>English programs growing</td><td>Some of Europe's lowest tuition. IE University, Carlos III have strong English programs.</td></tr>
+  <tr><td><strong>Czech Republic 🇨🇿</strong></td><td style="color:var(--green);font-family:var(--mono)">$0 if Czech-language program</td><td>English programs ~$3K/year</td><td>Charles University in Prague — one of Europe's oldest. Very low cost of living.</td></tr>
+</table>
+<div style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.7">
+<strong style="color:var(--green)">Germany specifically:</strong> If either son attends a German public university while living with Kirk at Panzer Kaserne / Stuttgart area — total annual cost is ~€300–700 in admin fees, plus personal spending. Kirk's contractor salary covers this trivially. The son lives free, eats at commissary, uses base facilities, and earns a fully accredited bachelor's degree. Upon completion, they can return to the U.S. for employment or graduate school — European degrees are widely accepted by U.S. employers, especially in STEM, business, and engineering fields.<br><br>
+<strong style="color:var(--blue)">Key German universities near Panzer Kaserne:</strong> University of Stuttgart (engineering, ranked globally), Universität Hohenheim (agriculture, business, natural sciences), Hochschule der Medien Stuttgart (media and IT). All under 30 minutes from the installation.
+</div>
+</div>
+`)}
+
+${sec('s-amber','🇺🇸','PATH B — US-based college (Kirk in Germany, sons stateside)',`
+<div style="padding:14px 16px">
+
+<div class="decision">
+  <div class="dec-gate">SCENARIO B1 — SON GETS FULL ROTC SCHOLARSHIP</div>
+  <div class="dec-q">Son earns Army / Navy / Air Force ROTC full scholarship</div>
+  <div class="dec-body">
+  <span class="dec-yes">OUTCOME →</span> 100% tuition covered + $420/month stipend + $900/semester books. 4-year service obligation after graduation. Kirk provides spending money only ($300–500/month). Total Kirk cost: ~$4,800/year per son. ROTC scholarship programs are competitive but realistic for motivated students — apply junior year of high school. Army ROTC: goarmy.com/rotc | Air Force: afrotc.com | Navy: nrotc.navy.mil
+  </div>
+</div>
+
+<div class="decision">
+  <div class="dec-gate">SCENARIO B2 — SON EARNS MERIT OR MILITARY SCHOLARSHIP</div>
+  <div class="dec-q">Son gets AER ($2,500) + Scholarships for Military Children ($5,000) + school merit aid</div>
+  <div class="dec-body">
+  <span class="dec-yes">OUTCOME →</span> Scholarship stack of $7,500–$15,000/year. Combined with Kirk's income floor (~$17,600/mo gross), the remaining gap is fully manageable. At a state school ($12,000–$25,000/year all-in): Kirk contributes $500–$1,500/month and son has no debt. At a private school with merit aid, gap may be similar. Key: stack all eligible military scholarships — they are not mutually exclusive. Apply to every one listed in this tab.
+  </div>
+</div>
+
+<div class="decision">
+  <div class="dec-gate">SCENARIO B3 — NO SCHOLARSHIP. KIRK FULLY FUNDS.</div>
+  <div class="dec-q">Son attends state university, no scholarship</div>
+  <div class="dec-body">
+  <span class="dec-yes">OUTCOME →</span> State university average all-in: $28,000–$35,000/year (tuition + room/board + expenses). Kirk's Plan A income stack (~$17,600/mo gross, ~$13,000–$14,000 net) can absorb $2,500–$3,000/month per son comfortably while maintaining household expenses and savings. Two sons simultaneously is tight but manageable — especially if one starts 1–2 years before the other, or one attends community college first (2+2 path saves ~$30,000 total).
+  </div>
+</div>
+
+<div style="margin-top:1rem">
+<div class="g-ttl" style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px">State-specific veteran dependent benefits — worth choosing a state strategically</div>
+<table>
+  <tr><th>State</th><th>Benefit</th><th>Eligibility</th></tr>
+  <tr><td><strong>Texas 🌟</strong></td><td>Hazlewood Act — up to 150 credit hours tuition-free at any TX public university. Transferable to dependents.</td><td>Kirk must establish TX domicile. Sons must be TX residents or Kirk's dependent. Does NOT require living in TX — just domicile designation.</td></tr>
+  <tr><td><strong>Florida</strong></td><td>Tuition waiver at FL public universities for children of disabled veterans (60%+ rating).</td><td>Requires FL residency and veteran's disability rating from VA.</td></tr>
+  <tr><td><strong>Virginia</strong></td><td>Virginia War Orphans Education Program — free tuition for children of veterans killed or disabled in service.</td><td>Requires VA-certified disability. Check eligibility with VA rating.</td></tr>
+  <tr><td><strong>Georgia</strong></td><td>HERO Scholarship — free tuition for dependent children of Georgia residents who are disabled veterans.</td><td>Disability rating + GA residency.</td></tr>
+  <tr><td><strong>Tennessee</strong></td><td>Tennessee VALOR Act — in-state tuition rates for dependent children of veterans.</td><td>Proof of veteran status.</td></tr>
+</table>
+<div style="margin-top:8px;font-size:11px;color:var(--text2);line-height:1.6"><strong style="color:var(--amber)">Texas Hazlewood is the standout:</strong> 150 credit hours = a full 4-year bachelor's degree and a master's degree, tuition-free. Kirk establishing Texas domicile (easy as a military retiree choosing Texas as home state — no state income tax either) unlocks this for both sons simultaneously. If Plan A keeps Kirk in Germany but he designates Texas as home state, both sons can attend any Texas public university for free.</div>
+</div>
+</div>
+`)}
+
+${sec('s-purple','💻','PATH C — Online / Hybrid (maximum flexibility)',`
+<div style="padding:14px 16px">
+<div class="g2">
+  <div class="g-box">
+    <div class="g-ttl">Military-Affiliated Online Universities</div>
+    <div class="g-li hi">University of Maryland Global Campus (UMGC) — specifically built for DoD community. Has a physical campus at Rhine Ordnance Barracks, Kaiserslautern (20 min from Panzer Kaserne). Sons could enroll online OR attend in-person in Germany while Kirk is there. In-state tuition rates apply to military families.</div>
+    <div class="g-li hi">WGU (Western Governors University) — flat-rate tuition ~$3,800/term regardless of course load. Competency-based — test out of content you already know. Accredited. Military family discount available. Fully online.</div>
+    <div class="g-li">American Military University / American Public University — fully online, military family pricing, broad degree offerings.</div>
+    <div class="g-li">Troy University — has presence at multiple Army installations. Online and in-person. Known for criminal justice, business, education.</div>
+    <div class="g-li">Embry-Riddle Worldwide — online aviation, logistics, cybersecurity, business. Strong employer recognition.</div>
+  </div>
+  <div class="g-box">
+    <div class="g-ttl">Community College → Transfer Path (2+2)</div>
+    <div class="g-li hi">Community college year 1–2: ~$3,500–$6,000/year total. Then transfer to 4-year university for years 3–4. Saves ~$30,000–$50,000 compared to starting at a 4-year. Fully compatible with eventually transferring to a flagship state school. GPA at community college determines transfer scholarship eligibility.</div>
+    <div class="g-li">UMGC has articulation agreements with most major universities — credits transfer cleanly.</div>
+    <div class="g-li">Online first two years while in Germany with Kirk — then move stateside for final two years once Kirk determines his location.</div>
+  </div>
+</div>
+</div>
+`)}
+
+${sec('s-teal','📋','Scholarship action plan — what to do right now',`
+<div style="padding:0">
+<div class="task" onclick="toggleTask('s0')" id="task-s0"><div class="chkbox" id="chk-s0"></div><div class="tbody"><div class="ttop"><span class="tname">Determine both sons' high school graduation years and college start dates</span><span class="badge b-red">FIRST STEP</span></div><div class="tdesc">The entire planning tree depends on when each son starts. If either is still in high school, DODEA school in Germany is an option and ROTC scholarship application timeline begins junior year. If both are starting college within 1–2 years, scholarship deadlines are imminent — act now.</div><div class="tdate">Do now</div></div></div>
+<div class="task" onclick="toggleTask('s1')" id="task-s1"><div class="chkbox" id="chk-s1"></div><div class="tbody"><div class="ttop"><span class="tname">Apply to AER Ursano Scholarship — up to $2,500/year per son</span><span class="badge b-now">Annual — apply early</span></div><div class="tdesc">Army Emergency Relief scholarship for children of active duty and retired Army soldiers. Need-based. Apply through aerhq.org. Deadline typically March each year. Can apply for both sons simultaneously. Renewable annually through degree completion.</div><div class="tdate">aerhq.org — apply by March</div></div></div>
+<div class="task" onclick="toggleTask('s2')" id="task-s2"><div class="chkbox" id="chk-s2"></div><div class="tbody"><div class="ttop"><span class="tname">Apply to Scholarships for Military Children (Fisher House) — up to $5,000</span><span class="badge b-now">Annual deadline Feb–Mar</span></div><div class="tdesc">Funded through purchases at commissary stores. Application at eligibility.com/militarychild. Each commissary selects one winner. As retiree dependents they qualify. Apply at the installation where you are registered — Panzer Kaserne / Stuttgart area commissary. Renewable.</div><div class="tdate">eligibility.com/militarychild</div></div></div>
+<div class="task" onclick="toggleTask('s3')" id="task-s3"><div class="chkbox" id="chk-s3"></div><div class="tbody"><div class="ttop"><span class="tname">Establish Texas domicile to unlock Hazlewood Act (150 credit hours free)</span><span class="badge b-green">Game changer</span></div><div class="tdesc">Military retirees can designate Texas as home state without living there. No Texas state income tax is an added financial benefit. Once Texas domicile is established, both sons qualify for the Hazlewood Act — up to 150 credit hours of free tuition at any Texas public university (UT, Texas A&M, Texas State, UTSA, etc.). File DD Form 2058 designating Texas as home of record before separation. Contact Texas Veterans Commission to confirm process.</div><div class="tdate">Before separation — DD Form 2058</div></div></div>
+<div class="task" onclick="toggleTask('s4')" id="task-s4"><div class="chkbox" id="chk-s4"></div><div class="tbody"><div class="ttop"><span class="tname">Research ROTC scholarship for each son — apply junior year of high school</span><span class="badge b-blue">Full ride if won</span></div><div class="tdesc">Army, Navy/Marine, and Air Force all offer 4-year full ROTC scholarships covering tuition + stipend + books. Applications open in junior year (11th grade). Competitive but realistic for motivated, physically fit students with solid GPA. Service obligation: 4 years active + 4 reserve. goarmy.com/rotc | afrotc.com | nrotc.navy.mil. Even a 2-year ROTC scholarship covers the final two years — still significant.</div><div class="tdate">Junior year of high school</div></div></div>
+<div class="task" onclick="toggleTask('s5')" id="task-s5"><div class="chkbox" id="chk-s5"></div><div class="tbody"><div class="ttop"><span class="tname">AMVETS scholarship application — up to $4,000/year</span><span class="badge b-now">Annual deadline</span></div><div class="tdesc">AMVETS national scholarships for children of veterans. Multiple scholarship tiers. Renewable. Applications at amvets.org/scholarships. Apply for both sons simultaneously.</div><div class="tdate">amvets.org/scholarships</div></div></div>
+<div class="task" onclick="toggleTask('s6')" id="task-s6"><div class="chkbox" id="chk-s6"></div><div class="tbody"><div class="ttop"><span class="tname">American Legion scholarships — research all programs</span><span class="badge b-now">Multiple programs</span></div><div class="tdesc">American Legion has multiple scholarship programs for dependents of veterans including: Legacy Scholarship, Samsung Scholarship (through Legion), and state-level programs. Some are need-based, some merit. legion.org/scholarships. Join the American Legion as a veteran to maximize access for your sons.</div><div class="tdate">legion.org/scholarships</div></div></div>
+<div class="task" onclick="toggleTask('s7')" id="task-s7"><div class="chkbox" id="chk-s7"></div><div class="tbody"><div class="ttop"><span class="tname">Ensure both sons are enrolled in DEERS and maintain enrollment post-retirement</span><span class="badge b-red">Required for ALL benefits</span></div><div class="tdesc">Every benefit — TRICARE Young Adult, commissary access, Space-A travel, scholarship eligibility verification — requires active DEERS enrollment. At retirement, Kirk updates DEERS with retiree status. Sons must remain enrolled as dependents until age 23 (if full-time students) or 21 otherwise. Visit RAPIDS at any installation to verify enrollment status.</div><div class="tdate">Update at retirement — check annually</div></div></div>
+<div class="task" onclick="toggleTask('s8')" id="task-s8"><div class="chkbox" id="chk-s8"></div><div class="tbody"><div class="ttop"><span class="tname">TRICARE Young Adult enrollment — activate at age 21 or separation from TRICARE Prime</span><span class="badge b-blue">Saves $3,000–$8,400/year vs civilian insurance</span></div><div class="tdesc">Sons lose TRICARE Prime coverage when Kirk retires (or at 21 if still active). TRICARE Young Adult (TYA) lets them re-enroll through age 26 at ~$230/month — significantly cheaper than marketplace insurance. They enroll themselves through milConnect.mil. Gaps in coverage are preventable — enroll before active-duty TRICARE expires. Critical for any son attending college.</div><div class="tdate">Activate before coverage gap — milConnect.mil</div></div></div>
+<div class="task" onclick="toggleTask('s9')" id="task-s9"><div class="chkbox" id="chk-s9"></div><div class="tbody"><div class="ttop"><span class="tname">If German university path: research DAAD and English-taught programs near Stuttgart</span><span class="badge b-green">$0 tuition option</span></div><div class="tdesc">The German Academic Exchange Service (DAAD) — daad.de — is the definitive resource for studying in Germany. Search English-taught bachelor programs at daad.de/en/study-and-research-in-germany/. University of Stuttgart, Hochschule Esslingen, and Hochschule der Medien are all within 30 minutes of Panzer Kaserne. Sons live with Kirk, eat at commissary, pay ~€350/semester admin fee. European degree, international network, near-zero cost.</div><div class="tdate">daad.de — research programs</div></div></div>
+<div class="task" onclick="toggleTask('s10')" id="task-s10"><div class="chkbox" id="chk-s10"></div><div class="tbody"><div class="ttop"><span class="tname">FAFSA — file annually regardless of income level</span><span class="badge b-now">File every October</span></div><div class="tdesc">Even with Kirk's contractor income, FAFSA must be filed to access federal unsubsidized loans, work-study, and many scholarship programs that require demonstrated FAFSA filing. As military retirees with no home equity and moderate TSP balance, the Expected Family Contribution (EFC) calculation may qualify for some need-based aid. File at studentaid.gov every October for the following academic year. Required for nearly all institutional scholarships too.</div><div class="tdate">studentaid.gov — every October</div></div></div>
+<div class="task" onclick="toggleTask('s11')" id="task-s11"><div class="chkbox" id="chk-s11"></div><div class="tbody"><div class="ttop"><span class="tname">Space-A travel registration — sons can fly Germany → USA near-free</span><span class="badge b-green">Lifetime benefit</span></div><div class="tdesc">As retiree dependents, both sons qualify for Space-A travel on military aircraft. Register at AMC Travel (amc.af.mil) with their dependent IDs. Flights from Ramstein Air Base (45 min from Panzer Kaserne) regularly go to Andrews AFB, Dover, McGuire, and other CONUS bases. Wait times vary but round trips that would cost $800–$1,200 commercially are free on Space-A. Practical for school breaks, college visits, moving to/from school.</div><div class="tdate">Register at amc.af.mil after retirement</div></div></div>
+</div>
+`)}
+
+${sec('s-pink','💰','Financial model — what Kirk\'s income floor means for their education',`
+<div class="tbl-wrap">
+<table>
+  <tr><th>Scenario</th><th>Annual Cost to Kirk</th><th>Monthly Cost to Kirk</th><th>Impact on Plan A Income</th></tr>
+  <tr><td><strong>Son at German university (lives with Kirk)</strong></td><td style="color:var(--green);font-family:var(--mono)">€700 admin fees (~$760)</td><td style="color:var(--green);font-family:var(--mono)">~$63/mo</td><td style="color:var(--green)">Negligible. Plan A income easily absorbs both sons simultaneously.</td></tr>
+  <tr><td><strong>Son at Texas state school (Hazlewood = free tuition)</strong></td><td style="font-family:var(--mono)">$12,000–$15,000 room/board/expenses</td><td style="font-family:var(--mono)">$1,000–$1,250/mo</td><td style="color:var(--green)">Comfortable. Kirk's contractor salary alone covers this.</td></tr>
+  <tr><td><strong>Son at US state school, AER + Fisher = $7,500 scholarship</strong></td><td style="font-family:var(--mono)">$20,500–$27,500 remaining</td><td style="font-family:var(--mono)">$1,700–$2,300/mo</td><td style="color:var(--amber)">Manageable. One son at a time is comfortable; two simultaneously is tight but doable on Plan A income.</td></tr>
+  <tr><td><strong>Son on full ROTC scholarship</strong></td><td style="font-family:var(--mono)">$3,600–$6,000 living expenses</td><td style="font-family:var(--mono)">$300–$500/mo</td><td style="color:var(--green)">Trivial. Kirk supplements spending money only.</td></tr>
+  <tr><td><strong>Both sons at US state school, no scholarship</strong></td><td style="font-family:var(--mono)">$56,000–$70,000</td><td style="font-family:var(--mono)">$4,700–$5,800/mo</td><td style="color:var(--red)">Stressful on Plan A alone but still feasible ($17,600/mo gross). Workable if years overlap is short. Push for ANY scholarship to close the gap.</td></tr>
+  <tr><td><strong>Online degree (WGU / UMGC)</strong></td><td style="font-family:var(--mono)">$7,600–$15,200</td><td style="font-family:var(--mono)">$633–$1,267/mo</td><td style="color:var(--green)">Very comfortable. Online tuition is the cheapest US accredited path. Can live with Kirk in Germany and study online simultaneously.</td></tr>
+</table>
+<div style="padding:12px 0 2px;font-size:12px;color:var(--text2);line-height:1.7">
+<strong style="color:var(--green)">Bottom line:</strong> Kirk staying in Germany as a contractor does NOT close any door for his sons. The combination of his retirement income floor + military retiree dependent benefits + scholarship eligibility + the Hazlewood Act (if Texas domicile is established) means both sons can attend quality 4-year programs debt-free in virtually every scenario. The German university path — if either son is open to it — is the single highest-value option: zero tuition, live with their father, international degree, and Kirk's full attention during a critical life stage.
+</div>
+</div>
+`)}
+`; },
+
+// ═══════════════════════════════════════════════════════
+'t-calendar': function() {
+  setTimeout(function(){calLoad();calRender();},80);
+  return '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1rem"><div><div style="font-size:14px;font-weight:600;color:var(--text)">Appointment Calendar</div><div style="font-size:11px;color:var(--text2)">Add appointments, sync to Google Calendar, or download .ICS file</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="calOpenNew(\'\')" style="font-family:var(--mono);font-size:11px;padding:7px 14px;border:1px solid var(--green);border-radius:4px;background:var(--green-l);color:var(--green);cursor:pointer">+ ADD APPOINTMENT</button><button onclick="calExportICS()" style="font-family:var(--mono);font-size:11px;padding:7px 14px;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text2);cursor:pointer">⬇ EXPORT ICS</button></div></div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><button onclick="calPrev()" style="font-family:var(--mono);font-size:12px;padding:6px 14px;border:1px solid var(--border2);border-radius:4px;background:var(--surface2);color:var(--text);cursor:pointer">◀ PREV</button><span id="cal-title" style="font-size:15px;font-weight:600;color:var(--text)"></span><button onclick="calNext()" style="font-family:var(--mono);font-size:12px;padding:6px 14px;border:1px solid var(--border2);border-radius:4px;background:var(--surface2);color:var(--text);cursor:pointer">NEXT ▶</button></div>'
+    +'<div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:1.5rem"></div>'
+    +'<div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)">⏰ UPCOMING APPOINTMENTS</div>'
+    +'<div id="cal-list"></div>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">'
+    +'<span style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#ef4444"></span>Medical/VA</span>'
+    +'<span style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#3ecf8e"></span>ManTech/Career</span>'
+    +'<span style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#f59e0b"></span>Admin/Legal</span>'
+    +'<span style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#a78bfa"></span>TAP/Capstone</span>'
+    +'<span style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#60a5fa"></span>Personal</span>'
+    +'<span style="font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#14b8a6"></span>LSS BB</span>'
+    +'</div>'
+    +'<div id="cal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;align-items:center;justify-content:center;padding:1rem">'
+    +'<div style="background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:1.5rem;width:100%;max-width:440px;max-height:90vh;overflow-y:auto">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem"><span id="cal-modal-title" style="font-size:14px;font-weight:600;color:var(--text)">Add Appointment</span><button onclick="document.getElementById(\'cal-modal\').style.display=\'none\'" style="background:transparent;border:none;color:var(--text2);font-size:20px;cursor:pointer">✕</button></div>'
+    +'<label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">TITLE *</label><input id="cal-f-title" type="text" placeholder="e.g. Behavioral Health Appointment" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:13px;color:var(--text);margin-bottom:10px">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">DATE *</label><input id="cal-f-date" type="date" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:13px;color:var(--text)"></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">CATEGORY</label><select id="cal-f-cat" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:12px;color:var(--text)"><option value="medical">Medical / VA</option><option value="mantec">ManTech / Career</option><option value="admin">Admin / Legal</option><option value="capstone">TAP / Capstone</option><option value="personal">Personal</option><option value="lss">LSS BB</option></select></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">START TIME</label><input id="cal-f-time" type="time" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:13px;color:var(--text)"></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">END TIME</label><input id="cal-f-end" type="time" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:13px;color:var(--text)"></div>'
+    +'</div>'
+    +'<label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">LOCATION</label><input id="cal-f-loc" type="text" placeholder="e.g. Landstuhl Army Medical Center" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:13px;color:var(--text);margin-bottom:10px">'
+    +'<label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">NOTES</label><textarea id="cal-f-notes" rows="3" placeholder="Bring medical records, VA form, etc." style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:7px 10px;font-size:12px;color:var(--text);resize:vertical;margin-bottom:14px"></textarea>'
+    +'<div style="display:flex;gap:8px"><button onclick="calSaveEvent()" style="flex:1;font-family:var(--mono);font-size:11px;padding:9px;border:none;border-radius:4px;background:var(--green);color:#000;font-weight:700;cursor:pointer">SAVE</button><button id="cal-f-del" onclick="calDelete(CAL_EDIT_ID)" style="font-family:var(--mono);font-size:11px;padding:9px 14px;border:1px solid var(--red);border-radius:4px;background:transparent;color:var(--red);cursor:pointer;display:none">DELETE</button><button onclick="document.getElementById(\'cal-modal\').style.display=\'none\'" style="font-family:var(--mono);font-size:11px;padding:9px 14px;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text2);cursor:pointer">CANCEL</button></div>'
+    +'</div></div>';
+},
+
+// ═══════════════════════════════════════════════════════
+'t-comms': function() {
+  setTimeout(sigRender, 80);
+  return '<div class="alert alert-amber"><strong>📧 COMMS CENTER:</strong> Build your signature block once — it auto-fills all email templates. Click any template to generate, edit inline, then open in your mail app or copy the body.</div>'
+    +'<div class="sec s-green"><div class="sec-hdr" onclick="toggleSec(\'sig-sect\')"><span class="sec-ico">✍️</span><span class="sec-ttl">Your Signature Block — edit once, used in all templates</span><span class="sec-chv open" id="chv-sig-sect">▼</span></div>'
+    +'<div class="sec-body open" id="sig-sect" style="padding:14px 16px">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">'
+    +'<div style="grid-column:1/-1"><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">FULL NAME + RANK</label><input id="sig-name" type="text" oninput="sigUpdate()" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:6px 9px;font-size:12px;color:var(--text)"></div>'
+    +'<div style="grid-column:1/-1"><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">TITLE / TAGLINE</label><input id="sig-title" type="text" oninput="sigUpdate()" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:6px 9px;font-size:12px;color:var(--text)"></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">PHONE</label><input id="sig-phone" type="text" oninput="sigUpdate()" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:6px 9px;font-size:12px;color:var(--text)"></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">PERSONAL EMAIL</label><input id="sig-email" type="text" oninput="sigUpdate()" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:6px 9px;font-size:12px;color:var(--text)"></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">LINKEDIN URL</label><input id="sig-linkedin" type="text" oninput="sigUpdate()" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:6px 9px;font-size:12px;color:var(--text)"></div>'
+    +'<div><label style="font-size:10px;font-family:var(--mono);color:var(--text3);display:block;margin-bottom:3px">ZOOM PERSONAL LINK</label><input id="sig-zoom" type="text" oninput="sigUpdate()" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:6px 9px;font-size:12px;color:var(--text)"></div>'
+    +'</div>'
+    +'<div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:6px;letter-spacing:.06em">PREVIEW</div>'
+    +'<div id="sig-preview" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px"></div>'
+    +'</div></div>'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text);margin:1.25rem 0 10px">Email Templates</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1.25rem">'
+    +'<div onclick="buildEmail(\'mantec-apply\')" style="border:1px solid var(--green);background:var(--green-l);border-radius:8px;padding:13px 15px;cursor:pointer"><div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">ManTech Application</div><div style="font-size:11px;color:var(--text2)">Initial application for Senior Logistics Technician</div></div>'
+    +'<div onclick="buildEmail(\'mantec-followup\')" style="border:1px solid var(--green);background:rgba(62,207,142,0.05);border-radius:8px;padding:13px 15px;cursor:pointer"><div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">ManTech Follow-Up</div><div style="font-size:11px;color:var(--text2)">Check in after submitting application</div></div>'
+    +'<div onclick="buildEmail(\'counselor\')" style="border:1px solid var(--purple);background:var(--purple-l);border-radius:8px;padding:13px 15px;cursor:pointer"><div style="font-size:12px;font-weight:600;color:var(--purple);margin-bottom:4px">TAP Capstone Submission</div><div style="font-size:11px;color:var(--text2)">Submit all 4 items and request appointment</div></div>'
+    +'<div onclick="buildEmail(\'va-followup\')" style="border:1px solid var(--blue);background:var(--blue-l);border-radius:8px;padding:13px 15px;cursor:pointer"><div style="font-size:12px;font-weight:600;color:var(--blue);margin-bottom:4px">VA BDD Follow-Up</div><div style="font-size:11px;color:var(--text2)">Check status of BDD claim with VA</div></div>'
+    +'</div>'
+    +'<div id="email-section" style="display:none">'
+    +'<div class="sec s-blue"><div class="sec-hdr" onclick="toggleSec(\'email-body-sec\')"><span class="sec-ico">📄</span><span class="sec-ttl">Generated Email — review, edit inline, then send</span><span class="sec-chv open" id="chv-email-body-sec">▼</span></div>'
+    +'<div class="sec-body open" id="email-body-sec" style="padding:14px 16px">'
+    +'<div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:4px">SUBJECT</div>'
+    +'<div id="email-subj-display" style="font-size:13px;font-weight:500;color:var(--text);padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:12px"></div>'
+    +'<div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:4px">BODY — editable before sending</div>'
+    +'<textarea id="email-preview" rows="16" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:10px;font-size:12px;color:var(--text);line-height:1.7;resize:vertical;font-family:var(--sans)"></textarea>'
+    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
+    +'<a id="email-mailto" href="" style="font-family:var(--mono);font-size:11px;padding:8px 16px;border:none;border-radius:4px;background:var(--green);color:#000;font-weight:700;cursor:pointer;text-decoration:none">📧 OPEN IN MAIL APP</a>'
+    +'<a id="zoom-link-btn" href="#" target="_blank" style="font-family:var(--mono);font-size:11px;padding:8px 16px;border:1px solid var(--blue);border-radius:4px;background:var(--blue-l);color:var(--blue);text-decoration:none">📹 OPEN ZOOM</a>'
+    +'<button onclick="try{navigator.clipboard.writeText(document.getElementById(\'email-preview\').value);}catch(e){}" style="font-family:var(--mono);font-size:11px;padding:8px 16px;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text2);cursor:pointer">📋 COPY BODY</button>'
+    +'</div></div></div></div>';
+},
+
+}; // end PANELS
+
+// ═══════ CALENDAR ENGINE ════════════════════════════════
+var CAL_EVENTS = [];
+var CAL_VIEW_YEAR = new Date().getFullYear();
+var CAL_VIEW_MONTH = new Date().getMonth();
+var CAL_EDIT_ID = null;
+var CAL_CATS = {
+  medical:  {label:'Medical / VA',      color:'#ef4444', bg:'rgba(239,68,68,0.15)'},
+  mantec:   {label:'ManTech / Career',  color:'#3ecf8e', bg:'rgba(62,207,142,0.15)'},
+  admin:    {label:'Admin / Legal',     color:'#f59e0b', bg:'rgba(245,158,11,0.15)'},
+  capstone: {label:'TAP / Capstone',   color:'#a78bfa', bg:'rgba(167,139,250,0.15)'},
+  personal: {label:'Personal',          color:'#60a5fa', bg:'rgba(96,165,250,0.15)'},
+  lss:      {label:'LSS BB Project',    color:'#14b8a6', bg:'rgba(20,184,166,0.15)'},
+};
+
+function calSave(){try{localStorage.setItem('warroom_cal',JSON.stringify(CAL_EVENTS));}catch(e){}}
+function calLoad(){try{var d=localStorage.getItem('warroom_cal');if(d)CAL_EVENTS=JSON.parse(d);}catch(e){}}
+
+function calUID(){return 'evt-'+(Date.now()+''+Math.floor(Math.random()*9999));}
+
+function calRender(){
+  var p=document.getElementById('t-calendar');
+  if(!p||!p.classList.contains('on'))return;
+  calRenderMonth();
+  calRenderList();
+}
+
+function calRenderMonth(){
+  var el=document.getElementById('cal-grid');
+  if(!el)return;
+  var y=CAL_VIEW_YEAR,m=CAL_VIEW_MONTH;
+  var first=new Date(y,m,1).getDay();
+  var days=new Date(y,m+1,0).getDate();
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-title').textContent=months[m]+' '+y;
+  var html='<div class="cal-dow">Sun</div><div class="cal-dow">Mon</div><div class="cal-dow">Tue</div><div class="cal-dow">Wed</div><div class="cal-dow">Thu</div><div class="cal-dow">Fri</div><div class="cal-dow">Sat</div>';
+  for(var i=0;i<first;i++)html+='<div class="cal-day cal-empty"></div>';
+  var today=new Date();
+  for(var d=1;d<=days;d++){
+    var dateStr=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var isToday=(today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d);
+    var evts=CAL_EVENTS.filter(function(e){return e.date===dateStr;});
+    var dots=evts.map(function(e){return '<span class="cal-dot" style="background:'+CAL_CATS[e.cat].color+'"></span>';}).join('');
+    html+='<div class="cal-day'+(isToday?' cal-today':'')+'" onclick="calOpenNew(\''+dateStr+'\')">';
+    html+='<span class="cal-dnum">'+d+'</span>';
+    if(dots)html+='<div class="cal-dots">'+dots+'</div>';
+    evts.forEach(function(e){html+='<div class="cal-evt" style="background:'+CAL_CATS[e.cat].bg+';border-left:2px solid '+CAL_CATS[e.cat].color+'" onclick="event.stopPropagation();calEdit(\''+e.id+'\')">'+e.time+' '+e.title+'</div>';});
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+function calRenderList(){
+  var el=document.getElementById('cal-list');
+  if(!el)return;
+  var now=new Date().toISOString().slice(0,10);
+  var upcoming=CAL_EVENTS.filter(function(e){return e.date>=now;}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
+  if(!upcoming.length){el.innerHTML='<div style="color:var(--text3);font-size:12px;padding:12px 0">No upcoming appointments.</div>';return;}
+  el.innerHTML=upcoming.map(function(e){
+    var cat=CAL_CATS[e.cat];
+    var gcUrl=calGCUrl(e);
+    return '<div class="cal-list-item" style="border-left:3px solid '+cat.color+'">'
+      +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'
+      +'<div><div style="font-size:12px;font-weight:600;color:var(--text)">'+e.title+'</div>'
+      +'<div style="font-size:11px;color:var(--text2);margin-top:2px">'+e.date+(e.time?' · '+e.time:'')+(e.loc?' · '+e.loc:'')+'</div>'
+      +(e.notes?'<div style="font-size:11px;color:var(--text3);margin-top:3px">'+e.notes+'</div>':'')
+      +'<div style="margin-top:5px;display:flex;gap:6px">'
+      +'<span class="badge" style="background:'+cat.bg+';color:'+cat.color+'">'+cat.label+'</span>'
+      +'<a href="'+gcUrl+'" target="_blank" style="font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;background:rgba(62,207,142,0.1);color:var(--green);text-decoration:none">+ Google Cal</a>'
+      +'</div></div>'
+      +'<div style="display:flex;gap:6px;flex-shrink:0">'
+      +'<button onclick="calEdit(\''+e.id+'\')" style="font-size:10px;font-family:var(--mono);padding:3px 8px;border:1px solid var(--border2);border-radius:3px;background:transparent;color:var(--text2);cursor:pointer">EDIT</button>'
+      +'<button onclick="calDelete(\''+e.id+'\')" style="font-size:10px;font-family:var(--mono);padding:3px 8px;border:1px solid rgba(239,68,68,0.3);border-radius:3px;background:transparent;color:var(--red);cursor:pointer">DEL</button>'
+      +'</div></div></div>';
+  }).join('');
+}
+
+function calGCUrl(e){
+  var dt=e.date.replace(/-/g,'');
+  var st=e.time?e.time.replace(':','')+'00':'000000';
+  var et=e.endTime?e.endTime.replace(':','')+'00':'235900';
+  var dates=dt+'T'+st+'/'+dt+'T'+et;
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    +'&text='+encodeURIComponent(e.title)
+    +'&dates='+dates
+    +'&details='+encodeURIComponent((e.notes||'')+(e.cat?' ['+CAL_CATS[e.cat].label+']':''))
+    +'&location='+encodeURIComponent(e.loc||'');
+}
+
+function calOpenNew(dateStr){
+  CAL_EDIT_ID=null;
+  document.getElementById('cal-modal-title').textContent='Add Appointment';
+  document.getElementById('cal-f-title').value='';
+  document.getElementById('cal-f-date').value=dateStr||'';
+  document.getElementById('cal-f-time').value='';
+  document.getElementById('cal-f-end').value='';
+  document.getElementById('cal-f-loc').value='';
+  document.getElementById('cal-f-notes').value='';
+  document.getElementById('cal-f-cat').value='medical';
+  document.getElementById('cal-f-del').style.display='none';
+  document.getElementById('cal-modal').style.display='flex';
+}
+
+function calEdit(id){
+  var e=CAL_EVENTS.find(function(x){return x.id===id;});
+  if(!e)return;
+  CAL_EDIT_ID=id;
+  document.getElementById('cal-modal-title').textContent='Edit Appointment';
+  document.getElementById('cal-f-title').value=e.title;
+  document.getElementById('cal-f-date').value=e.date;
+  document.getElementById('cal-f-time').value=e.time||'';
+  document.getElementById('cal-f-end').value=e.endTime||'';
+  document.getElementById('cal-f-loc').value=e.loc||'';
+  document.getElementById('cal-f-notes').value=e.notes||'';
+  document.getElementById('cal-f-cat').value=e.cat||'medical';
+  document.getElementById('cal-f-del').style.display='inline-flex';
+  document.getElementById('cal-modal').style.display='flex';
+}
+
+function calSaveEvent(){
+  var title=document.getElementById('cal-f-title').value.trim();
+  var date=document.getElementById('cal-f-date').value;
+  if(!title||!date){alert('Title and date are required.');return;}
+  var evt={
+    id:CAL_EDIT_ID||calUID(),
+    title:title,
+    date:date,
+    time:document.getElementById('cal-f-time').value,
+    endTime:document.getElementById('cal-f-end').value,
+    loc:document.getElementById('cal-f-loc').value.trim(),
+    notes:document.getElementById('cal-f-notes').value.trim(),
+    cat:document.getElementById('cal-f-cat').value
+  };
+  if(CAL_EDIT_ID){
+    var idx=CAL_EVENTS.findIndex(function(e){return e.id===CAL_EDIT_ID;});
+    if(idx>=0)CAL_EVENTS[idx]=evt;
+  } else {
+    CAL_EVENTS.push(evt);
+  }
+  calSave();
+  document.getElementById('cal-modal').style.display='none';
+  calRender();
+}
+
+function calDelete(id){
+  if(!confirm('Delete this appointment?'))return;
+  CAL_EVENTS=CAL_EVENTS.filter(function(e){return e.id!==id;});
+  calSave();
+  document.getElementById('cal-modal').style.display='none';
+  calRender();
+}
+
+function calExportICS(){
+  if(!CAL_EVENTS.length){alert('No appointments to export.');return;}
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bucknor War Room//EN','CALSCALE:GREGORIAN'];
+  CAL_EVENTS.forEach(function(e){
+    var dt=e.date.replace(/-/g,'');
+    var st=e.time?e.time.replace(':','')+'00':'000000';
+    var et=e.endTime?e.endTime.replace(':','')+'00':'235900';
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:'+e.id+'@bucknorwarroom');
+    lines.push('DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z');
+    lines.push('DTSTART:'+dt+'T'+st);
+    lines.push('DTEND:'+dt+'T'+et);
+    lines.push('SUMMARY:'+e.title);
+    if(e.loc)lines.push('LOCATION:'+e.loc);
+    if(e.notes)lines.push('DESCRIPTION:'+e.notes.replace(/\n/g,'\\n'));
+    lines.push('CATEGORIES:'+CAL_CATS[e.cat].label);
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  var blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Bucknor_Appointments.ics';
+  a.click();
+}
+
+function calPrev(){CAL_VIEW_MONTH--;if(CAL_VIEW_MONTH<0){CAL_VIEW_MONTH=11;CAL_VIEW_YEAR--;}calRenderMonth();}
+function calNext(){CAL_VIEW_MONTH++;if(CAL_VIEW_MONTH>11){CAL_VIEW_MONTH=0;CAL_VIEW_YEAR++;}calRenderMonth();}
+calLoad();
+
+// ═══════ COMMS ENGINE ═══════════════════════════════════
+var SIG_DATA = {
+  name:'Kirk A. Bucknor, SFC (Ret.)',
+  title:'Logistics Operations Specialist | LSS Black Belt | PMP (In Progress)',
+  phone:'[YOUR PHONE]',
+  email:'[YOUR EMAIL]',
+  linkedin:'[YOUR LINKEDIN URL]',
+  zoom:'[YOUR ZOOM PERSONAL LINK]'
+};
+
+function sigSave(){try{localStorage.setItem('warroom_sig',JSON.stringify(SIG_DATA));}catch(e){}}
+function sigLoad(){try{var d=localStorage.getItem('warroom_sig');if(d)SIG_DATA=JSON.parse(d);}catch(e){}}
+
+function sigRender(){
+  sigLoad();
+  var fields=['name','title','phone','email','linkedin','zoom'];
+  fields.forEach(function(f){
+    var el=document.getElementById('sig-'+f);
+    if(el)el.value=SIG_DATA[f]||'';
+  });
+  sigPreview();
+}
+
+function sigUpdate(){
+  ['name','title','phone','email','linkedin','zoom'].forEach(function(f){
+    var el=document.getElementById('sig-'+f);
+    if(el)SIG_DATA[f]=el.value;
+  });
+  sigSave();
+  sigPreview();
+}
+
+function sigPreview(){
+  var el=document.getElementById('sig-preview');
+  if(!el)return;
+  el.innerHTML='<div style="border-top:2px solid var(--green);padding-top:10px;font-size:12px;line-height:1.8;color:var(--text)">'
+    +'<strong style="font-size:13px;color:var(--green)">'+escHtml(SIG_DATA.name)+'</strong><br>'
+    +escHtml(SIG_DATA.title)+'<br>'
+    +'📞 '+escHtml(SIG_DATA.phone)+' &nbsp;|&nbsp; ✉ '+escHtml(SIG_DATA.email)+'<br>'
+    +(SIG_DATA.linkedin?'🔗 <a href="'+escHtml(SIG_DATA.linkedin)+'" style="color:var(--blue)">LinkedIn</a> &nbsp;|&nbsp; ':'')
+    +(SIG_DATA.zoom?'📹 <a href="'+escHtml(SIG_DATA.zoom)+'" style="color:var(--blue)">Join my Zoom</a>':'')
+    +'</div>';
+}
+
+function escHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function buildEmail(templateId){
+  var subj='',body='';
+  var sig='\n\n--\n'+SIG_DATA.name+'\n'+SIG_DATA.title+'\nPhone: '+SIG_DATA.phone+'\nEmail: '+SIG_DATA.email+(SIG_DATA.linkedin?'\nLinkedIn: '+SIG_DATA.linkedin:'')+(SIG_DATA.zoom?'\nZoom: '+SIG_DATA.zoom:'');
+  if(templateId==='mantec-apply'){
+    subj='Application — Senior Logistics Technician | Kirk A. Bucknor, SFC (Ret.)';
+    body='Dear Hiring Team,\n\nI am writing to apply for the Senior Logistics Technician position with ManTech International in Germany. I bring over 20 years of U.S. Army logistics and sustainment experience, most recently as an E-7 Sergeant First Class assigned to the Distribution Management Center, 21st Theater Sustainment Command, Panzer Kaserne, Germany.\n\nKey qualifications:\n• Active Secret security clearance\n• Lean Six Sigma Black Belt (Army-certified)\n• PMP certification in progress (target completion February 2027)\n• Expert-level proficiency: GCSS-Army, LOGFAS, TC-AIMS, DPAS, DMLSS, MAVEN\n• EUCOM/USAREUR-AF theater-level distribution and sustainment experience\n• Prior ManTech CSP application accepted (December 2026 target start)\n\nI am a proven logistics leader with direct theater-level experience in the same operating environment your Germany-based team supports. I am available for a Zoom or in-person interview at your convenience and can begin as early as December 2026 under the Army Career Skills Program.\n\nPlease find my resume attached. I look forward to speaking with you.\n\nRespectfully,'+sig;
+  } else if(templateId==='mantec-followup'){
+    subj='Follow-Up — Senior Logistics Technician Application | Kirk A. Bucknor';
+    body='Dear [Recruiter Name],\n\nI am following up on my application for the Senior Logistics Technician position with ManTech Germany, submitted on [DATE].\n\nAs a reminder, I have a previous ManTech CSP acceptance on record and am targeting a December 2026 start date under the Army Career Skills Program. I remain very interested in this opportunity and would welcome a brief call to discuss next steps.\n\nI am available for a Zoom meeting or phone call at your earliest convenience. My personal Zoom link: '+SIG_DATA.zoom+'\n\nThank you for your time and consideration.\n\nRespectfully,'+sig;
+  } else if(templateId==='va-followup'){
+    subj='VA BDD Claim Follow-Up — Kirk A. Bucknor | [CLAIM NUMBER]';
+    body='Dear VA Representative,\n\nI am writing to follow up on my Benefits Delivery at Discharge (BDD) claim filed on [DATE].\n\nClaim details:\n• Claimant: Kirk A. Bucknor\n• DOD ID: [YOUR DOD ID]\n• Anticipated separation date: 30 April 2027\n• VSO: [DAV/VFW Representative Name]\n\nI am requesting a status update and confirmation that all submitted evidence has been received and associated with my claim. If any additional documentation is needed, please advise and I will provide it promptly.\n\nThank you for your service to veterans.\n\nRespectfully,'+sig;
+  } else if(templateId==='counselor'){
+    subj='TAP Capstone Requirements — SFC Kirk A. Bucknor';
+    body='Good [morning/afternoon],\n\nPlease find attached the following completed documents for my Capstone appointment:\n\n1. ✅ Individual Transition Plan (ITP) — Sections 1–4 complete\n2. ✅ eBenefits Registration Screenshot (DS Logon verified)\n3. ✅ EZ 2025 Financial Spending Plan (submitted to Mr. Colin Duran)\n4. ✅ Resume Draft\n\nAll four Career Readiness Standard deliverables are complete. I am requesting to schedule my Capstone appointment at your earliest availability.\n\nThank you for your continued support throughout my transition.\n\nRespectfully,'+sig;
+  }
+  var el=document.getElementById('email-preview');
+  if(el){
+    document.getElementById('email-subj-display').textContent=subj;
+    el.textContent=body;
+  }
+  document.getElementById('email-mailto').href='mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  var zl=document.getElementById('zoom-link-btn');
+  if(zl)zl.href=SIG_DATA.zoom||'#';
+  document.getElementById('email-section').style.display='block';
+}
+
+sigLoad();
+
+// ── BUILDERS ──────────────────────────────────────────────────────
+var taskCount = 0;
+var allTaskIds = [];
+
+function sec(cls, ico, ttl, body, open) {
+  var sid = 'sec' + Math.random().toString(36).slice(2,8);
+  open = open !== false;
+  return '<div class="sec ' + cls + '">' +
+    '<div class="sec-hdr" onclick="toggleSec(\'' + sid + '\')">' +
+    '<span class="sec-ico">' + ico + '</span>' +
+    '<span class="sec-ttl">' + ttl + '</span>' +
+    '<span class="sec-chv ' + (open ? 'open' : '') + '" id="chv-' + sid + '">▼</span>' +
+    '</div>' +
+    '<div class="sec-body ' + (open ? 'open' : '') + '" id="' + sid + '">' + body + '</div>' +
+    '</div>';
+}
+
+function tasks(secId, cls, ico, ttl, items) {
+  var rows = items.map(function(item) {
+    allTaskIds.push(item.id);
+    taskCount++;
+    var badges = (item.tags || []).map(function(t) { return '<span class="badge ' + t + '">' + t.replace('b-','').replace('pa','PLAN A').replace('pb','PLAN B').replace('pc','PLAN C').replace('all','ALL PLANS').replace('red','CRITICAL').replace('now','DO NOW').replace('green','LESSER KNOWN').replace('blue','GOOD').replace('purple','FINANCE').replace('coral','B2B').toUpperCase() + '</span>'; }).join('');
+    var dateEl = item.date ? '<div class="tdate">' + item.date + '</div>' : '';
+    return '<div class="task" id="task-' + item.id + '" onclick="toggleTask(\'' + item.id + '\')">' +
+      '<div class="chkbox" id="chk-' + item.id + '"></div>' +
+      '<div class="tbody">' +
+        '<div class="ttop"><span class="tname">' + item.n + '</span>' + badges + '</div>' +
+        '<div class="tdesc">' + item.d + '</div>' +
+        dateEl +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return sec(cls, ico, ttl + ' <span class="sec-cnt" style="margin-left:4px">' + items.length + ' tasks</span>', rows);
+}
+
+function decbox(gate, q, yes, no) {
+  return '<div class="decision">' +
+    '<div class="dec-gate">' + gate + '</div>' +
+    '<div class="dec-q">' + q + '</div>' +
+    '<div class="dec-body">' +
+    '<span class="dec-yes">YES →</span> ' + yes + '<br><br>' +
+    '<span class="dec-no">NO →</span> ' + no +
+    '</div></div>';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+function init() {
+  // Build nav
+  var nav = document.getElementById('nav-inner');
+  TABS.forEach(function(t, i) {
+    var btn = document.createElement('button');
+    btn.className = 'nav-btn' + (i === 0 ? ' on' : '');
+    btn.textContent = t.label;
+    btn.onclick = function() { goTab(t.id, btn); };
+    btn.id = 'nav-' + t.id;
+    nav.appendChild(btn);
+  });
+
+  // Build panels
+  var panels = document.getElementById('panels');
+  TABS.forEach(function(t, i) {
+    var div = document.createElement('div');
+    div.className = 'panel' + (i === 0 ? ' on' : '');
+    div.id = t.id;
+    if (PANELS[t.id]) div.innerHTML = PANELS[t.id]();
+    panels.appendChild(div);
+  });
+
+  // Count tasks
+  document.getElementById('psub').textContent = '0 of ' + taskCount + ' tasks';
+
+  // Load saved state
+  try {
+    var saved = localStorage.getItem('warroom3');
+    if (saved) {
+      JSON.parse(saved).forEach(function(id) {
+        done[id] = true;
+        applyCheck(id, true);
+      });
+      updateProgress();
+    }
+  } catch(e) {}
+}
+
+function goTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('on'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('on'); });
+  var panel = document.getElementById(id);
+  if (panel) panel.classList.add('on');
+  var navBtn = btn || document.getElementById('nav-' + id);
+  if (navBtn) navBtn.classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function toggleSec(id) {
+  var body = document.getElementById(id);
+  var chv = document.getElementById('chv-' + id);
+  if (!body) return;
+  var open = body.classList.toggle('open');
+  if (chv) chv.classList.toggle('open', open);
+}
+
+function applyCheck(id, isOn) {
+  var task = document.getElementById('task-' + id);
+  var chk = document.getElementById('chk-' + id);
+  if (task) task.classList.toggle('done', isOn);
+  if (chk) chk.classList.toggle('on', isOn);
+}
+
+function toggleTask(id) {
+  done[id] = !done[id];
+  applyCheck(id, done[id]);
+  updateProgress();
+  try { localStorage.setItem('warroom3', JSON.stringify(Object.keys(done).filter(function(k){return done[k];}))); } catch(e) {}
+}
+
+function updateProgress() {
+  var d = Object.values(done).filter(Boolean).length;
+  var t = taskCount;
+  var pct = t ? Math.round(d / t * 100) : 0;
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('ppct').textContent = pct + '%';
+  document.getElementById('psub').textContent = d + ' of ' + t + ' tasks';
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>
